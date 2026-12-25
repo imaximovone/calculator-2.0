@@ -36,7 +36,6 @@ button:disabled,input:disabled,select:disabled{opacity:.55;cursor:default}
 table{border-collapse:collapse;width:100%}th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:middle}th{font-weight:500;font-size:14px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;color:var(--mute);font-size:13px;padding-top:2px}.stack td:empty{display:none}}
-claude-header{padding-top:max(10px,env(safe-area-inset-top));padding-left:max(16px,4vw,env(safe-area-inset-left));padding-right:max(16px,4vw,env(safe-area-inset-right))}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -55,6 +54,7 @@ nav .sm{display:none}
 @media(max-width:600px){nav{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:20;gap:0;padding:0 0 env(safe-area-inset-bottom);border-bottom:0;border-top:1px solid var(--rule);overflow:visible;box-shadow:0 -4px 16px rgb(0 0 0/.06)}nav a{flex:1 1 0;text-align:center;padding:14px 2px 16px;font-size:13px;border-bottom:0;border-top:3px solid transparent;margin-top:-1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}nav a[aria-current=page]{border-top-color:var(--teal);font-weight:600}nav .lg{display:none}nav .sm{display:inline}body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}#toast{bottom:calc(76px + env(safe-area-inset-bottom))}}
 #note{margin:12px auto 0;max-width:1240px;padding:10px 14px;border-radius:10px;background:var(--soft);color:var(--ink);border:1px solid var(--rule);width:calc(100% - 2*max(16px,4vw))}
 </style>
+<style>body claude-header{padding-top:max(10px,env(safe-area-inset-top));padding-left:max(16px,4vw,env(safe-area-inset-left));padding-right:max(16px,4vw,env(safe-area-inset-right));min-height:calc(58px + env(safe-area-inset-top))}</style>
 <claude-header>
 <span class="brand" id="brand">Себестоимость</span>
 <span id="save" aria-live="polite"></span>
