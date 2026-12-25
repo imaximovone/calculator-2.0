@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Себестоимость">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1416" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Себестоимость</title>
+<meta name="claude:search" content="A cost and pricing calculator for baked goods. Each product is a recipe of ingredients with package prices and amounts; markup, labor and overhead give its cost, client price, profit, margin and price per kilogram. It also has an ingredient price list that flags names with several prices, a side-by-side comparison of all products, a shopping list that counts packages to buy, and Russian and English labels. Similar to a recipe costing spreadsheet or food cost calculator.">
+<style>
+:root{--ldb715a0:#fff;color-scheme:light dark;--bg:#fff;--ink:#14161a;--mute:#5b6269;--rule:#dde1e4;--soft:#f3f5f6;--teal:#0b5d63;--t2:#4f9a9e;--t3:#a9d0d2;--grey:#c4c9cd;--hot:#b3261e;--serif:ui-serif,"New York",Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--ldb715a0:#06181a;--bg:#0d1416;--ink:#e6ebed;--mute:#9aa7ad;--rule:#26323a;--soft:#131d21;--teal:#5ec4ca;--t2:#2f8b91;--t3:#1d585c;--grey:#3d4b52;--hot:#ff8f86}}
+:root[data-theme=dark]{--ldb715a0:#06181a;--bg:#0d1416;--ink:#e6ebed;--mute:#9aa7ad;--rule:#26323a;--soft:#131d21;--teal:#5ec4ca;--t2:#2f8b91;--t3:#1d585c;--grey:#3d4b52;--hot:#ff8f86}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+button{cursor:pointer;min-height:44px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);padding:8px 14px}
+button:disabled,input:disabled,select:disabled{opacity:.55;cursor:default}
+.pri{background:var(--teal);border-color:var(--teal);color:var(--ldb715a0);font-weight:500}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.mute{color:var(--mute)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.scroll-x{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:middle}th{font-weight:500;font-size:14px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;color:var(--mute);font-size:13px;padding-top:2px}.stack td:empty{display:none}}
+claude-header{padding-top:max(10px,env(safe-area-inset-top));padding-left:max(16px,4vw,env(safe-area-inset-left));padding-right:max(16px,4vw,env(safe-area-inset-right))}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+claude-header{display:flex;align-items:center;gap:12px;padding:10px max(16px,4vw);min-height:58px;border-bottom:1px solid var(--rule)}
+.brand{font-family:var(--serif);font-size:23px;margin-right:auto;white-space:nowrap}
+#save{font-size:14px;color:var(--mute);white-space:nowrap}
+.lang{display:flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden;flex:none}
+.lang button{border:0;border-radius:0;min-height:38px;min-width:44px;padding:4px 10px;font-size:14px;font-weight:500}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+nav{display:flex;gap:2px;padding:0 max(12px,4vw);border-bottom:1px solid var(--rule);overflow-x:auto;position:sticky;top:0;background:var(--bg);z-index:5;scrollbar-width:none}
+nav a{flex:none;padding:13px 12px 11px;text-decoration:none;color:var(--mute);border-bottom:2px solid transparent;font-weight:500}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--teal)}
+nav .sm{display:none}
+@media(max-width:600px){nav{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:20;gap:0;padding:0 0 env(safe-area-inset-bottom);border-bottom:0;border-top:1px solid var(--rule);overflow:visible;box-shadow:0 -4px 16px rgb(0 0 0/.06)}nav a{flex:1 1 0;text-align:center;padding:14px 2px 16px;font-size:13px;border-bottom:0;border-top:3px solid transparent;margin-top:-1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}nav a[aria-current=page]{border-top-color:var(--teal);font-weight:600}nav .lg{display:none}nav .sm{display:inline}body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}#toast{bottom:calc(76px + env(safe-area-inset-bottom))}}
+#note{margin:12px auto 0;max-width:1240px;padding:10px 14px;border-radius:10px;background:var(--soft);color:var(--ink);border:1px solid var(--rule);width:calc(100% - 2*max(16px,4vw))}
+</style>
+<claude-header>
+<span class="brand" id="brand">Себестоимость</span>
+<span id="save" aria-live="polite"></span>
+<div class="lang" role="group" aria-label="Язык / Language"><button id="l-ru" type="button" aria-pressed="true">RU</button><button id="l-en" type="button" aria-pressed="false">EN</button></div>
+</claude-header>
+<nav id="nav" aria-label="Разделы">
+<a href="#products" data-v="products" aria-current="page">Продукты</a>
+<a href="#overview" data-v="overview">Обзор</a>
+<a href="#ingredients" data-v="ingredients">Ингредиенты</a>
+<a href="#shopping" data-v="shopping">Закупка</a>
+<a href="#options" data-v="options">Настройки</a>
+</nav>
+<div id="note" role="status" hidden></div>
+
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(16px,4vw) 72px}
+.narrow{max-width:900px}
+.load{color:var(--mute);padding:40px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pv{display:grid;grid-template-columns:290px minmax(0,1fr);gap:32px;align-items:start}
+.plist{position:sticky;top:64px;max-height:calc(100vh - 84px);overflow:auto;padding:4px 14px 12px 0;border-right:1px solid var(--rule)}
+.plist input{margin-bottom:8px}
+.pitem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;width:100%;text-align:left;border:0;border-radius:10px;padding:8px 10px;background:none;min-height:54px}
+.pitem b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pitem small{font-size:13px}
+.pitem[aria-current=true]{background:var(--soft)}.pitem[aria-current=true] b{color:var(--teal)}
+.newp{width:100%;margin-top:10px}
+.pick{display:none}
+@media(max-width:900px){.pv{grid-template-columns:minmax(0,1fr)}.plist{display:none}.pick{display:flex;gap:10px;margin-bottom:18px}.pick select{flex:1}}
+.ph{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px}
+.ph .nm{flex:1 1 300px}
+#pf-name{font-family:var(--serif);font-size:clamp(30px,4.2vw,44px);line-height:1.05;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:4px 0 6px;min-height:56px;background:transparent}
+.acts{display:flex;gap:8px}
+.warnb{border-color:var(--hot);color:var(--hot)}
+.params{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+@media(max-width:640px){.params{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.f{display:grid;gap:5px;font-size:14px;color:var(--mute)}
+.f input,.f select,.f textarea{color:var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:18px 28px;padding:22px;background:var(--soft);border-radius:16px}
+@media(max-width:720px){.hero{grid-template-columns:minmax(0,1fr);padding:18px}}
+.lbl{font-size:14px;color:var(--mute)}
+.big{font-family:var(--serif);font-size:clamp(42px,6vw,58px);line-height:1.02;color:var(--teal);font-variant-numeric:lining-nums;margin:2px 0 4px;overflow-wrap:anywhere}
+.subs{display:grid;margin:0;font-size:15px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 18px;align-content:start}
+@media(max-width:480px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fig span{display:block;font-size:13px;color:var(--mute)}
+.fig b{font-weight:500;font-size:19px;font-variant-numeric:tabular-nums}
+.bar{grid-column:1/-1;display:flex;height:30px;border-radius:7px;overflow:hidden;background:var(--rule)}
+.bar i{display:block;height:100%;transition:width .25s}
+.keys{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--mute);margin-top:-8px}
+.keys span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
+.keys b{color:var(--ink);font-weight:500}
+.scal{margin:10px 2px 0;font-size:14px}
+.sec{margin-top:30px}
+.sec h2{font-size:25px;margin-bottom:10px;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.sec h2 small{font-family:var(--sans);font-size:15px}
+.lines td{padding:6px 8px}
+.lines select{min-width:210px}
+.qty{display:inline-flex;align-items:center;gap:6px}
+.qty input{width:92px;text-align:right}
+.qty .u{color:var(--mute);font-size:14px;min-width:20px;text-align:left}
+.share{display:flex;align-items:center;gap:8px;min-width:120px}
+.trk{flex:1;height:6px;border-radius:3px;background:var(--rule);min-width:44px}
+.trk i{display:block;height:100%;border-radius:3px;background:var(--teal)}
+.x{border:0;background:none;color:var(--mute);min-width:44px;font-size:22px;line-height:1;padding:4px}
+.warn{display:block;color:var(--hot);font-size:13px}
+.add{margin-top:12px;max-width:440px}
+.emptyv{padding-top:56px}.emptyv h1{font-size:clamp(32px,5vw,48px);margin-bottom:10px}
+@media(max-width:600px){.lines select{min-width:0;width:100%}.share{min-width:0}.lines.stack tr{grid-template-columns:auto minmax(0,1fr) auto 44px;grid-template-areas:'nm nm nm del' 'q up c c' 'sc sc sc sc';align-items:center;gap:8px 10px;padding-block:12px}.lines.stack td{padding:0}.lines.stack td::before{display:none}.lines.stack .nm{grid-area:nm}.lines.stack .del{grid-area:del}.lines.stack .q{grid-area:q}.lines.stack .up{grid-area:up;font-size:14px}.lines.stack .c{grid-area:c;text-align:end;font-weight:600}.lines.stack .sh{display:none}.lines.stack .sc{grid-area:sc;font-size:14px;color:var(--mute)}.lines.stack .sc::before{display:inline;float:none;margin:0 6px 0 0;width:auto;content:attr(data-l) ':'}.lines .qty input{width:96px}.lines .x{min-height:44px}}
+</style>
+<main id="main"><div class="wrap"><p class="load">Загрузка данных…</p><p class="mute">Если эта надпись не исчезает, приложение не запустилось. Предпросмотр файлов на телефоне не запускает такие страницы: откройте ссылку или файл в браузере. / If this text stays, the app did not start: open it in a web browser, not a file preview.</p></div></main>
+
+<style>
+.ov h1,.lib h1,.shop h1,.opt h1{font-size:clamp(30px,4.5vw,46px);margin:6px 0 8px}
+.ov .sub{margin:0 0 20px}
+.ov th button{border:0;background:none;padding:0;min-height:36px;color:inherit;font:inherit;text-align:inherit}
+.ov th.num button{width:100%;text-align:right}
+.lnk{border:0;background:none;padding:0;min-height:36px;font-weight:500;text-align:left;color:var(--ink)}
+.lnk:hover{color:var(--teal)}
+.barc{width:20%;min-width:100px}.barc i{display:block;height:10px;border-radius:5px;background:var(--teal)}
+.dups{border:1px solid var(--rule);border-radius:16px;padding:18px;margin:8px 0 28px}
+.dups summary{cursor:pointer;list-style-position:outside;margin-left:18px}
+.dups h2{font-size:26px;display:inline}.dups>p{margin:8px 0 4px}
+.dup{padding-top:16px}.dup h3{font-size:20px;margin-bottom:6px}
+.vrow{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,2.2fr) auto;gap:4px 18px;align-items:center;padding:8px 0;border-top:1px solid var(--rule)}
+.vrow b{display:block;font-weight:500}.vrow span{font-size:14px}
+@media(max-width:600px){.vrow{grid-template-columns:minmax(0,1fr) auto}.vrow>div:nth-child(2){grid-column:1/-1;order:3;font-size:14px}}
+.badge{display:inline-block;font-family:var(--sans);font-size:12px;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--mute);white-space:nowrap;vertical-align:middle}
+.badge.w{color:var(--hot)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 14px}
+.chips button{min-height:40px;border-radius:999px;padding:6px 14px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.libt input.n{width:96px;text-align:right}.libt td.nm input{min-width:190px}
+.libt select{width:auto}
+.gpp{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);margin-top:6px;justify-content:flex-end}
+.newi{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:end;padding:16px;border-radius:14px;background:var(--soft);margin-bottom:22px}
+@media(max-width:760px){.newi{grid-template-columns:repeat(2,minmax(0,1fr))}.newi .f:first-child{grid-column:1/-1}}
+.plan{display:grid;gap:10px;margin:18px 0 24px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 110px auto 44px;gap:10px;align-items:center}
+.prow input{text-align:right}
+.tot{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;padding:18px 20px;border-radius:16px;background:var(--soft);margin-bottom:16px}
+.tot span{display:block;font-size:14px;color:var(--mute)}.tot b{font-weight:500;font-size:22px}
+.tot b.big2{font-family:var(--serif);font-weight:400;font-size:clamp(34px,5vw,46px);color:var(--teal);line-height:1}
+.tot button{margin-left:auto}
+.empty{color:var(--mute);padding:8px 0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;margin:18px 0 8px}
+@media(max-width:640px){.opts{grid-template-columns:minmax(0,1fr)}}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;align-self:end}
+.chk input{width:22px;height:22px;min-height:0;flex:none}
+.opt section{margin-top:34px}.opt h2{font-size:26px;margin-bottom:10px}
+.opt li{margin-bottom:6px}
+.opt textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:12px;display:flex;gap:14px;align-items:center;z-index:30;max-width:calc(100vw - 32px);box-shadow:0 6px 24px rgb(0 0 0/.18)}
+#toast button{background:none;color:inherit;border:1px solid currentColor;min-height:38px;padding:4px 12px}
+#copybox{position:fixed;inset:0;background:rgb(0 0 0/.45);display:grid;place-items:center;z-index:40;padding:16px}
+#copybox>div{background:var(--bg);border-radius:14px;padding:18px;width:min(640px,100%);display:grid;gap:10px}
+#copybox textarea{min-height:220px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+</style>
+<div id="toast" role="status" aria-live="polite" hidden><span id="toast-msg"></span><button id="toast-undo" type="button" hidden>Отменить</button></div>
+
+<script type="application/json" id="pcc-seed">{"products/p01":{"hours":null,"lines":[{"i":"i046","q":300},{"i":"i037","q":200},{"i":"i086","q":100},{"i":"i012","q":50},{"i":"i082","q":7.5},{"i":"i013","q":5},{"i":"i042","q":650},{"i":"i072","q":500},{"i":"i086","q":550},{"i":"i007","q":10},{"i":"i064","q":40},{"i":"i035","q":43}],"markup":2.4,"name":"Napoleon","order":null,"pieces":null,"pos":0},"products/p02":{"hours":null,"lines":[{"i":"i061","q":120},{"i":"i072","q":105},{"i":"i011","q":20},{"i":"i039","q":50},{"i":"i015","q":50}],"markup":2.4,"name":"Caramel","order":null,"pieces":null,"pos":1},"products/p03":{"hours":null,"lines":[{"i":"i086","q":21},{"i":"i028","q":13},{"i":"i045","q":21},{"i":"i039","q":21},{"i":"i070","q":11},{"i":"i046","q":11},{"i":"i058","q":1},{"i":"i050","q":12},{"i":"i003","q":30},{"i":"i062","q":74},{"i":"i015","q":6},{"i":"i070","q":48},{"i":"i039","q":13},{"i":"i070","q":102},{"i":"i006","q":68},{"i":"i016","q":2.5},{"i":"i011","q":15},{"i":"i003","q":18},{"i":"i084","q":23},{"i":"i070","q":135},{"i":"i006","q":250},{"i":"i021","q":250},{"i":"i031","q":1},{"i":"i025","q":1},{"i":"i051","q":1}],"markup":2.4,"name":"Copy of Caramel","order":null,"pieces":null,"pos":2},"products/p04":{"hours":null,"lines":[{"i":"i086","q":202.8},{"i":"i061","q":156},{"i":"i041","q":78},{"i":"i038","q":57.7},{"i":"i046","q":124.8},{"i":"i020","q":23.4},{"i":"i058","q":3.9},{"i":"i010","q":347.5},{"i":"i061","q":69.5},{"i":"i054","q":5.5},{"i":"i056","q":112},{"i":"i061","q":51.7},{"i":"i080","q":468},{"i":"i070","q":131},{"i":"i065","q":93.6},{"i":"i045","q":40},{"i":"i020","q":30}],"markup":2.4,"name":"Chocolate-cherry","order":0.4,"pieces":null,"pos":3},"products/p05":{"hours":null,"lines":[],"markup":2.4,"name":"Snickers","order":null,"pieces":null,"pos":4},"products/p06":{"hours":null,"lines":[{"i":"i006","q":100},{"i":"i009","q":20},{"i":"i023","q":10},{"i":"i040","q":20},{"i":"i077","q":150},{"i":"i071","q":80},{"i":"i018","q":20},{"i":"i023","q":20},{"i":"i016","q":3},{"i":"i047","q":100},{"i":"i018","q":25},{"i":"i067","q":20},{"i":"i041","q":170},{"i":"i038","q":15},{"i":"i035","q":40}],"markup":2.4,"name":"Mochi Rafaello","order":null,"pieces":null,"pos":5},"products/p07":{"hours":null,"lines":[{"i":"i047","q":147},{"i":"i035","q":100},{"i":"i061","q":130},{"i":"i011","q":337},{"i":"i079","q":175},{"i":"i069","q":35},{"i":"i064","q":15},{"i":"i071","q":130},{"i":"i007","q":2},{"i":"i055","q":50},{"i":"i068","q":10}],"markup":2.4,"name":"Mochi oreo","order":null,"pieces":null,"pos":6},"products/p08":{"hours":null,"lines":[{"i":"i086","q":145},{"i":"i061","q":135},{"i":"i063","q":11},{"i":"i073","q":73},{"i":"i039","q":145},{"i":"i046","q":434},{"i":"i076","q":1.5},{"i":"i058","q":7.2},{"i":"i008","q":250},{"i":"i049","q":40},{"i":"i085","q":200},{"i":"i061","q":200},{"i":"i025","q":1},{"i":"i030","q":1},{"i":"i052","q":1}],"markup":2.4,"name":"Peaches","order":null,"pieces":null,"pos":7},"products/p09":{"hours":null,"lines":[{"i":"i086","q":60},{"i":"i061","q":23},{"i":"i076","q":1},{"i":"i041","q":190},{"i":"i011","q":75},{"i":"i046","q":96},{"i":"i020","q":9},{"i":"i038","q":12},{"i":"i079","q":250},{"i":"i071","q":125},{"i":"i061","q":40},{"i":"i007","q":5},{"i":"i020","q":7},{"i":"i044","q":35},{"i":"i022","q":1},{"i":"i025","q":1},{"i":"i029","q":1},{"i":"i052","q":1}],"markup":2.4,"name":"Блинный рулет","order":null,"pieces":null,"pos":8},"products/p10":{"hours":null,"lines":[{"i":"i086","q":130},{"i":"i061","q":100},{"i":"i043","q":50},{"i":"i038","q":37},{"i":"i046","q":80},{"i":"i020","q":15},{"i":"i059","q":2.5},{"i":"i076","q":2},{"i":"i077","q":300},{"i":"i072","q":84},{"i":"i066","q":60},{"i":"i001","q":100},{"i":"i032","q":1},{"i":"i077","q":300},{"i":"i039","q":72},{"i":"i064","q":66},{"i":"i043","q":50},{"i":"i061","q":25},{"i":"i020","q":8},{"i":"i053","q":1}],"markup":2.4,"name":"Бенто крипи","order":null,"pieces":null,"pos":9},"products/p11":{"hours":null,"lines":[{"i":"i086","q":120},{"i":"i061","q":150},{"i":"i042","q":60},{"i":"i038","q":30},{"i":"i046","q":115},{"i":"i023","q":15},{"i":"i059","q":3},{"i":"i040","q":5},{"i":"i009","q":4},{"i":"i023","q":5},{"i":"i004","q":18},{"i":"i040","q":30},{"i":"i061","q":30},{"i":"i007","q":2},{"i":"i004","q":50},{"i":"i072","q":50},{"i":"i077","q":83},{"i":"i086","q":24},{"i":"i007","q":2},{"i":"i039","q":130},{"i":"i004","q":100},{"i":"i077","q":105},{"i":"i024","q":50},{"i":"i072","q":30},{"i":"i007","q":2},{"i":"i069","q":20},{"i":"i064","q":15},{"i":"i077","q":300},{"i":"i039","q":72},{"i":"i064","q":66}],"markup":2.4,"name":"Rafaello cake","order":null,"pieces":null,"pos":10},"products/p12":{"hours":null,"lines":[{"i":"i086","q":59.4},{"i":"i061","q":64.8},{"i":"i042","q":29.7},{"i":"i038","q":13.5},{"i":"i046","q":48.6},{"i":"i023","q":7},{"i":"i058","q":1.4},{"i":"i040","q":11},{"i":"i006","q":21.6},{"i":"i006","q":35},{"i":"i071","q":32.4},{"i":"i069","q":19},{"i":"i039","q":12.4},{"i":"i026","q":27},{"i":"i078","q":162},{"i":"i039","q":43.2},{"i":"i006","q":48.6},{"i":"i024","q":32.4},{"i":"i064","q":27},{"i":"i077","q":162},{"i":"i039","q":38.8},{"i":"i064","q":35.6}],"markup":2.4,"name":"Rafaello new","order":null,"pieces":null,"pos":11},"products/p13":{"hours":null,"lines":[{"i":"i072","q":120},{"i":"i033","q":5},{"i":"i044","q":35},{"i":"i077","q":240},{"i":"i019","q":20},{"i":"i060","q":35},{"i":"i002","q":60},{"i":"i047","q":140},{"i":"i034","q":30},{"i":"i064","q":80},{"i":"i038","q":4},{"i":"i011","q":205}],"markup":2,"name":"Mochi coffee halva","order":null,"pieces":null,"pos":12},"products/p14":{"hours":null,"lines":[{"i":"i039","q":25},{"i":"i081","q":25},{"i":"i086","q":13},{"i":"i048","q":15},{"i":"i074","q":1.7},{"i":"i017","q":1.5},{"i":"i027","q":1},{"i":"i014","q":1},{"i":"i046","q":68},{"i":"i076","q":1},{"i":"i072","q":18},{"i":"i044","q":38},{"i":"i016","q":0.7},{"i":"i072","q":73},{"i":"i076","q":0.7},{"i":"i072","q":100},{"i":"i015","q":10},{"i":"i016","q":2.5},{"i":"i005","q":40},{"i":"i077","q":59},{"i":"i008","q":24},{"i":"i047","q":102},{"i":"i034","q":30},{"i":"i038","q":3},{"i":"i064","q":60},{"i":"i011","q":153}],"markup":2,"name":"Ginger mochi","order":null,"pieces":null,"pos":13},"products/p15":{"hours":null,"lines":[{"i":"i057","q":115},{"i":"i061","q":15},{"i":"i054","q":1.5},{"i":"i077","q":166},{"i":"i072","q":85},{"i":"i019","q":27},{"i":"i064","q":42},{"i":"i075","q":1},{"i":"i068","q":8},{"i":"i016","q":1},{"i":"i047","q":102},{"i":"i034","q":30},{"i":"i038","q":3},{"i":"i064","q":60},{"i":"i011","q":153}],"markup":2,"name":"Strawberry mojito","order":null,"pieces":null,"pos":14},"products/p16":{"hours":null,"lines":[{"i":"i036","q":54},{"i":"i042","q":48},{"i":"i061","q":35},{"i":"i048","q":11},{"i":"i039","q":11},{"i":"i077","q":157},{"i":"i072","q":78},{"i":"i064","q":11},{"i":"i008","q":42},{"i":"i019","q":41},{"i":"i016","q":1},{"i":"i047","q":102},{"i":"i034","q":30},{"i":"i038","q":3},{"i":"i064","q":60},{"i":"i011","q":153}],"markup":2,"name":"Poppy seed mochi","order":null,"pieces":null,"pos":15},"products/p17":{"hours":null,"lines":[{"i":"i086","q":130},{"i":"i061","q":100},{"i":"i043","q":50},{"i":"i038","q":37},{"i":"i046","q":80},{"i":"i020","q":15},{"i":"i059","q":2.5},{"i":"i076","q":2},{"i":"i077","q":300},{"i":"i072","q":84},{"i":"i064","q":60},{"i":"i083","q":50},{"i":"i044","q":20},{"i":"i077","q":300}],"markup":2,"name":"Chocolate cake","order":null,"pieces":null,"pos":16},"ingredients/i001":{"gpp":null,"kind":"ing","name":"Арахис жаренный","price":110,"size":200,"unit":"g","updated":null},"ingredients/i002":{"gpp":null,"kind":"ing","name":"Арахисовая халва","price":126,"size":500,"unit":"g","updated":null},"ingredients/i003":{"gpp":null,"kind":"ing","name":"Банан","price":159,"size":1000,"unit":"g","updated":null},"ingredients/i004":{"gpp":null,"kind":"ing","name":"Белый шоколад","price":680,"size":500,"unit":"g","updated":null},"ingredients/i005":{"gpp":null,"kind":"ing","name":"Белый шоколад","price":700,"size":500,"unit":"g","updated":null},"ingredients/i006":{"gpp":null,"kind":"ing","name":"Белый шоколад","price":720,"size":500,"unit":"g","updated":null},"ingredients/i007":{"gpp":null,"kind":"ing","name":"Ванильная паста","price":360,"size":50,"unit":"g","updated":null},"ingredients/i008":{"gpp":null,"kind":"ing","name":"Варёная сгущёнка","price":159,"size":360,"unit":"g","updated":null},"ingredients/i009":{"gpp":null,"kind":"ing","name":"Вафельная крошка","price":190,"size":100,"unit":"g","updated":null},"ingredients/i010":{"gpp":null,"kind":"ing","name":"Вишня замороженная","price":439,"size":300,"unit":"g","updated":null},"ingredients/i011":{"gpp":null,"kind":"ing","name":"Вода","price":3,"size":1000,"unit":"g","updated":null},"ingredients/i012":{"gpp":null,"kind":"ing","name":"Вода","price":50,"size":5000,"unit":"g","updated":null},"ingredients/i013":{"gpp":null,"kind":"ing","name":"Водка","price":309,"size":250,"unit":"g","updated":null},"ingredients/i014":{"gpp":null,"kind":"ing","name":"Гвоздика","price":60,"size":15,"unit":"g","updated":null},"ingredients/i015":{"gpp":null,"kind":"ing","name":"Глюкозный сироп","price":353,"size":1100,"unit":"g","updated":null},"ingredients/i016":{"gpp":null,"kind":"ing","name":"Желатин","price":170,"size":100,"unit":"g","updated":null},"ingredients/i017":{"gpp":null,"kind":"ing","name":"Имбирь","price":63,"size":15,"unit":"g","updated":null},"ingredients/i018":{"gpp":null,"kind":"ing","name":"Инвертный сахар","price":750,"size":1000,"unit":"g","updated":null},"ingredients/i019":{"gpp":null,"kind":"ing","name":"Инвертный сахар","price":360,"size":250,"unit":"g","updated":null},"ingredients/i020":{"gpp":null,"kind":"ing","name":"Какао","price":100,"size":25,"unit":"g","updated":null},"ingredients/i021":{"gpp":null,"kind":"ing","name":"Какао-масло","price":350,"size":100,"unit":"g","updated":null},"ingredients/i022":{"gpp":null,"kind":"ing","name":"Карамель","price":70,"size":1,"unit":"pcs","updated":null},"ingredients/i023":{"gpp":null,"kind":"ing","name":"Кокосовая стружка","price":165,"size":200,"unit":"g","updated":null},"ingredients/i024":{"gpp":null,"kind":"ing","name":"Кокосовое пюре","price":660,"size":500,"unit":"g","updated":null},"ingredients/i025":{"gpp":null,"kind":"pack","name":"Кондитерский мешок","price":200,"size":100,"unit":"pcs","updated":null},"ingredients/i026":{"gpp":null,"kind":"ing","name":"Конфеты \"Рафаелло\"","price":169,"size":70,"unit":"g","updated":null},"ingredients/i027":{"gpp":null,"kind":"ing","name":"Корица","price":50,"size":15,"unit":"g","updated":null},"ingredients/i028":{"gpp":null,"kind":"ing","name":"Коричневый сахар","price":129,"size":500,"unit":"g","updated":null},"ingredients/i029":{"gpp":null,"kind":"pack","name":"Коробка","price":100,"size":1,"unit":"pcs","updated":null},"ingredients/i030":{"gpp":null,"kind":"pack","name":"Коробка","price":120,"size":1,"unit":"pcs","updated":null},"ingredients/i031":{"gpp":null,"kind":"pack","name":"Коробка","price":150,"size":1,"unit":"pcs","updated":null},"ingredients/i032":{"gpp":null,"kind":"pack","name":"Коробка","price":200,"size":1,"unit":"pcs","updated":null},"ingredients/i033":{"gpp":null,"kind":"ing","name":"Кофе растворимый","price":560,"size":95,"unit":"g","updated":null},"ingredients/i034":{"gpp":null,"kind":"ing","name":"Кукурузный крахмал","price":130,"size":1000,"unit":"g","updated":null},"ingredients/i035":{"gpp":null,"kind":"ing","name":"Кукурузный крахмал","price":145,"size":1000,"unit":"g","updated":null},"ingredients/i036":{"gpp":null,"kind":"ing","name":"Мак кондитерский","price":110,"size":100,"unit":"g","updated":null},"ingredients/i037":{"gpp":null,"kind":"ing","name":"Маргарин","price":60,"size":200,"unit":"g","updated":null},"ingredients/i038":{"gpp":null,"kind":"ing","name":"Масло растительное","price":149,"size":1000,"unit":"g","updated":null},"ingredients/i039":{"gpp":null,"kind":"ing","name":"Масло сливочное 82,5","price":200,"size":180,"unit":"g","updated":null},"ingredients/i040":{"gpp":null,"kind":"ing","name":"Миндаль обжаренный","price":158,"size":90,"unit":"g","updated":null},"ingredients/i041":{"gpp":null,"kind":"ing","name":"Молоко","price":100,"size":1000,"unit":"g","updated":null},"ingredients/i042":{"gpp":null,"kind":"ing","name":"Молоко","price":100,"size":930,"unit":"g","updated":null},"ingredients/i043":{"gpp":null,"kind":"ing","name":"Молоко","price":110,"size":1000,"unit":"g","updated":null},"ingredients/i044":{"gpp":null,"kind":"ing","name":"Молочный шоколад","price":500,"size":500,"unit":"g","updated":null},"ingredients/i045":{"gpp":null,"kind":"ing","name":"Молочный шоколад","price":720,"size":500,"unit":"g","updated":null},"ingredients/i046":{"gpp":null,"kind":"ing","name":"Мука","price":139,"size":2000,"unit":"g","updated":null},"ingredients/i047":{"gpp":null,"kind":"ing","name":"Мука клейкая рисовая","price":260,"size":400,"unit":"g","updated":null},"ingredients/i048":{"gpp":null,"kind":"ing","name":"Мёд","price":160,"size":250,"unit":"g","updated":null},"ingredients/i049":{"gpp":null,"kind":"ing","name":"Орехи грецкие","price":115,"size":150,"unit":"g","updated":null},"ingredients/i050":{"gpp":null,"kind":"ing","name":"Орехи грецкие","price":279,"size":200,"unit":"g","updated":null},"ingredients/i051":{"gpp":null,"kind":"pack","name":"Пакет","price":60,"size":1,"unit":"pcs","updated":null},"ingredients/i052":{"gpp":null,"kind":"pack","name":"Пакет","price":70,"size":1,"unit":"pcs","updated":null},"ingredients/i053":{"gpp":null,"kind":"pack","name":"Пакет","price":100,"size":1,"unit":"pcs","updated":null},"ingredients/i054":{"gpp":null,"kind":"ing","name":"Пектин NH","price":269,"size":50,"unit":"g","updated":null},"ingredients/i055":{"gpp":null,"kind":"ing","name":"Печенье \"Орео\"","price":84,"size":95,"unit":"g","updated":null},"ingredients/i056":{"gpp":null,"kind":"ing","name":"Пюре вишни","price":500,"size":500,"unit":"g","updated":null},"ingredients/i057":{"gpp":null,"kind":"ing","name":"Пюре клубники","price":129,"size":300,"unit":"g","updated":null},"ingredients/i058":{"gpp":null,"kind":"ing","name":"Разрыхлитель","price":160,"size":250,"unit":"g","updated":null},"ingredients/i059":{"gpp":null,"kind":"ing","name":"Разрыхлитель","price":15,"size":10,"unit":"g","updated":null},"ingredients/i060":{"gpp":null,"kind":"ing","name":"Сахар","price":99,"size":1000,"unit":"g","updated":null},"ingredients/i061":{"gpp":null,"kind":"ing","name":"Сахар","price":100,"size":1000,"unit":"g","updated":null},"ingredients/i062":{"gpp":null,"kind":"ing","name":"Сахар","price":1000,"size":1000,"unit":"g","updated":null},"ingredients/i063":{"gpp":null,"kind":"ing","name":"Сахар ванильный","price":8,"size":8,"unit":"g","updated":null},"ingredients/i064":{"gpp":null,"kind":"ing","name":"Сахарная пудра","price":120,"size":500,"unit":"g","updated":null},"ingredients/i065":{"gpp":null,"kind":"ing","name":"Сахарная пудра","price":125,"size":500,"unit":"g","updated":null},"ingredients/i066":{"gpp":null,"kind":"ing","name":"Сахарная пудра","price":129,"size":500,"unit":"g","updated":null},"ingredients/i067":{"gpp":null,"kind":"ing","name":"Сахарная пудра","price":120,"size":250,"unit":"g","updated":null},"ingredients/i068":{"gpp":null,"kind":"ing","name":"Свежая мята","price":140,"size":150,"unit":"g","updated":null},"ingredients/i069":{"gpp":null,"kind":"ing","name":"Сгущённое молоко","price":130,"size":270,"unit":"g","updated":null},"ingredients/i070":{"gpp":null,"kind":"ing","name":"Сливки","price":500,"size":1000,"unit":"g","updated":null},"ingredients/i071":{"gpp":null,"kind":"ing","name":"Сливки","price":250,"size":500,"unit":"g","updated":null},"ingredients/i072":{"gpp":null,"kind":"ing","name":"Сливки","price":560,"size":1000,"unit":"g","updated":null},"ingredients/i073":{"gpp":null,"kind":"ing","name":"Сметана","price":120,"size":300,"unit":"g","updated":null},"ingredients/i074":{"gpp":null,"kind":"ing","name":"Сода","price":15,"size":500,"unit":"g","updated":null},"ingredients/i075":{"gpp":null,"kind":"ing","name":"Сок лайма","price":140,"size":150,"unit":"g","updated":null},"ingredients/i076":{"gpp":null,"kind":"ing","name":"Соль","price":43,"size":1000,"unit":"g","updated":null},"ingredients/i077":{"gpp":null,"kind":"ing","name":"Творожный сыр","price":230,"size":350,"unit":"g","updated":null},"ingredients/i078":{"gpp":null,"kind":"ing","name":"Творожный сыр","price":680,"size":1000,"unit":"g","updated":null},"ingredients/i079":{"gpp":null,"kind":"ing","name":"Творожный сыр","price":239,"size":350,"unit":"g","updated":null},"ingredients/i080":{"gpp":null,"kind":"ing","name":"Творожный сыр","price":720,"size":1000,"unit":"g","updated":null},"ingredients/i081":{"gpp":null,"kind":"ing","name":"Тростниковый сахар","price":129,"size":500,"unit":"g","updated":null},"ingredients/i082":{"gpp":null,"kind":"ing","name":"Уксус","price":57,"size":1000,"unit":"g","updated":null},"ingredients/i083":{"gpp":null,"kind":"ing","name":"Шарики криспи","price":170,"size":50,"unit":"g","updated":null},"ingredients/i084":{"gpp":null,"kind":"ing","name":"Эспрессо","price":600,"size":160,"unit":"g","updated":null},"ingredients/i085":{"gpp":null,"kind":"ing","name":"Яблочный сок","price":100,"size":1000,"unit":"g","updated":null},"ingredients/i086":{"gpp":null,"kind":"ing","name":"Яйца","price":100,"size":550,"unit":"g","updated":null},"settings/main":{"laborRate":0,"markup":2.4,"overhead":0,"packMarkup":true,"round":0,"staleDays":60,"usd":83}}</script>
+<script>
+{
+/* Phone app: keeps the data on this device instead of Claude's database. */
+if (!(window.claude && window.claude.use)) {
+  const KEY = 'pcc:data:v1';
+  const seed = JSON.parse(document.getElementById('pcc-seed').textContent);
+  const read = () => { try { const x = JSON.parse(localStorage.getItem(KEY) || 'null'); return x && typeof x === 'object' ? x : null; } catch { return null; } };
+  let store = read() || seed;
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
+  if (!read()) save();
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
+  const L = new Set(), meta = {fromCache: false, hasPendingWrites: false};
+  const copy = d => d === undefined ? undefined : JSON.parse(JSON.stringify(d));
+  const snapDoc = p => { const d = store[p]; return {id: p.split('/').pop(), exists: d !== undefined, data: () => d === undefined ? undefined : Object.freeze(copy(d)), metadata: meta}; };
+  const deliver = l => {
+    if (l.col) { const n = l.path.split('/').length + 1; const docs = Object.keys(store).filter(k => k.startsWith(l.path + '/') && k.split('/').length === n).sort().map(snapDoc); l.cb({docs, size: docs.length, empty: !docs.length, docChanges: () => [], metadata: meta}); }
+    else l.cb(snapDoc(l.path));
+  };
+  const emit = () => setTimeout(() => L.forEach(deliver), 0);
+  const listen = (col, path, cb) => { const l = {col, path, cb}; L.add(l); setTimeout(() => deliver(l), 0); return () => L.delete(l); };
+  const docRef = p => ({id: p.split('/').pop(), path: p,
+    onSnapshot: cb => listen(false, p, cb),
+    async get() { return snapDoc(p); },
+    async set(d) { store[p] = copy(d); save(); emit(); },
+    async update(d) { store[p] = {...(store[p] || {}), ...copy(d)}; save(); emit(); },
+    async delete() { delete store[p]; save(); emit(); }});
+  const db = {doc: docRef, collection: c => ({path: c, doc: id => docRef(c + '/' + id), onSnapshot: cb => listen(true, c, cb)})};
+  addEventListener('storage', e => { if (e.key === KEY) { store = read() || store; emit(); } });
+  const downloads = {async save({filename, data}) {
+    const blob = new Blob([data], {type: 'application/json'});
+    try {
+      const file = new File([blob], filename, {type: 'application/json'});
+      if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file]}); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    const url = URL.createObjectURL(blob);
+    const a = Object.assign(document.createElement('a'), {href: url, download: filename});
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }};
+  window.claude = {use: async name => name === 'db' ? db : name === 'downloads' ? downloads : null};
+}
+if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const main = $('#main'), noteEl = $('#note'), saveEl = $('#save');
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
+const DEL = Symbol('delete');
+const DEF = {markup: 2.4, packMarkup: true, laborRate: 0, overhead: 0, round: 0, usd: 83, staleDays: 60};
+const VIEWS = ['products', 'overview', 'ingredients', 'shopping', 'options'];
+const plural = (n, f) => { const a = Math.abs(n) % 100, b = a % 10; return f[a > 10 && a < 20 ? 2 : b === 1 ? 0 : b >= 2 && b <= 4 ? 1 : 2]; };
+const sEn = n => n === 1 ? '' : 's';
+
+const T = {
+  ru: {
+    brand: 'Себестоимость', navs_products: 'Продукты', navs_overview: 'Обзор', navs_ingredients: 'Сырьё', navs_shopping: 'Закупка', navs_options: 'Настройки', nav_products: 'Продукты', nav_overview: 'Обзор', nav_ingredients: 'Ингредиенты', nav_shopping: 'Закупка', nav_options: 'Настройки',
+    loading: 'Загрузка данных…', slow: 'Данные пока не загрузились. Страница продолжает попытки, проверьте подключение.', staleData: 'Нет связи с хранилищем: данные могут быть устаревшими.',
+    nodb: 'Сохранённые данные недоступны в этом окне.', dataErr: 'Не удалось подключиться к данным.', nodbHint: 'Откройте калькулятор по его ссылке в Claude, чтобы увидеть рецепты.', errHint: 'Проверьте интернет и обновите страницу.', ro: 'Только просмотр', roNote: 'Только просмотр: изменения здесь не сохраняются.',
+    saving: 'Сохранение…', saved: 'Сохранено', search: 'Поиск продукта', newProduct: '+ Новый продукт', newName: 'Новый продукт', copySuffix: ' (копия)', pick: 'Продукт',
+    name: 'Название продукта', markup: 'Наценка, %', order: 'Размер заказа, кг', pieces: 'Штук в партии', hours: 'Работа, часов', duplicate: 'Дублировать', del: 'Удалить', delSure: 'Точно удалить?',
+    price: 'Цена для клиента', exact: v => `без округления ${v}`, cost: 'Себестоимость', profit: 'Прибыль', margin: 'Маржа', weight: 'Вес', recipeOf: w => `рецепт ${w}`, perKg: 'Цена за кг', perPiece: 'Цена за штуку', usd: 'В долларах',
+    seg_ing: 'ингредиенты', seg_pack: 'упаковка', seg_labor: 'работа', seg_over: 'накладные', seg_prof: 'прибыль',
+    ingSec: 'Ингредиенты', packSec: 'Упаковка', colItem: 'Ингредиент', colPack: 'Упаковка', colQty: 'Количество', colScaled: 'На заказ', colUnit: 'Цена', colCost: 'Стоимость', colShare: 'Доля', remove: 'Удалить строку',
+    addIng: 'Добавить ингредиент…', addPack: 'Добавить упаковку…', emptyLines: 'Ингредиентов пока нет. Добавьте их из списка ниже.', noPack: 'Упаковка не указана.', missing: 'ингредиент удалён',
+    scaled: (o, w, k) => `Ингредиенты пересчитаны на заказ ${o}: рецепт ${w}, коэффициент ${k}. Упаковка и работа не пересчитываются.`,
+    g: 'г', kg: 'кг', pcs: 'шт', emptyTitle: 'Продуктов пока нет', emptyText: 'Создайте первый продукт или восстановите данные из резервной копии в настройках.',
+    overview: 'Обзор продуктов', range: (a, b) => `Цена за кг: от ${a} до ${b}`, nProducts: n => `${n} ${plural(n, ['продукт', 'продукта', 'продуктов'])}`, ovHint: 'Нажмите на название, чтобы открыть продукт.',
+    oc_name: 'Продукт', oc_weight: 'Вес', oc_cost: 'Себестоимость', oc_price: 'Цена', oc_profit: 'Прибыль', oc_margin: 'Маржа', oc_perKg: 'Цена за кг', oc_bar: 'Сравнение цены за кг',
+    libTitle: 'Ингредиенты и упаковка', nItems: n => `${n} ${plural(n, ['позиция', 'позиции', 'позиций'])}`,
+    dupTitle: n => `${n} ${plural(n, ['название', 'названия', 'названий'])} с несколькими ценами`,
+    dupHint: 'Одно название встречается с разными ценами или упаковками. Нажмите «Оставить эту» у верной цены: все рецепты перейдут на неё, остальные варианты удалятся.',
+    diffPrices: 'разная цена за кг', keep: 'Оставить эту', merged: p => `Варианты объединены. Обновлено рецептов: ${p}`,
+    f_all: 'Все', f_ing: 'Ингредиенты', f_pack: 'Упаковка', f_check: 'Без даты или устарели', isearch: 'Поиск ингредиента',
+    colName: 'Название', colKind: 'Тип', colPrice: 'Цена упаковки, ₽', colSize: 'Размер упаковки', colUnitSel: 'Единица', colPer: 'За кг или шт', colDate: 'Цена обновлена', colUsed: 'Где используется', colVariant: 'Вариант',
+    kindIng: 'ингредиент', kindPack: 'упаковка', gpp: 'вес 1 шт, г', noDate: 'нет даты', check: 'проверить',
+    usedIn: n => n ? `в ${n} ${n % 10 === 1 && n % 100 !== 11 ? 'рецепте' : 'рецептах'}` : 'не используется', inUse: 'Используется в рецептах',
+    newIng: 'Новый ингредиент', addBtn: 'Добавить', added: 'Добавлено', deletedProduct: 'Продукт удалён', deletedLine: 'Строка удалена', deletedIng: 'Ингредиент удалён', undo: 'Отменить',
+    shopTitle: 'Закупка', shopHint: 'Выберите продукты и число партий. Список посчитает, сколько граммов нужно и сколько упаковок купить.', addToList: 'Добавить продукт…', batches: 'партий',
+    shopEmpty: 'Добавьте продукт, чтобы собрать список закупки.', spend: 'Купить на сумму', useCost: 'Уйдёт в продукты', need: 'Нужно', packCol: 'Упаковка', buy: 'Купить, уп.', spendCol: 'Сумма',
+    copyList: 'Скопировать список', copied: 'Список скопирован', listLine: (n, q, p, s) => `${n}: ${q}, купить ${p} уп. (${s})`,
+    options: 'Настройки', defMarkup: 'Наценка для новых продуктов, %', packMarkup: 'Начислять наценку на упаковку', laborRate: 'Стоимость часа работы, ₽', overhead: 'Накладные расходы, % от ингредиентов и упаковки',
+    round: 'Округлять цену вверх до', roundNone: 'не округлять', usdRate: 'Курс: рублей за 1 доллар (пусто: не показывать)', staleDays: 'Через сколько дней цену пора проверить',
+    how: 'Как считается', howList: ['Себестоимость = ингредиенты + упаковка + работа + накладные расходы.', 'Цена для клиента = себестоимость × (1 + наценка). Если наценка на упаковку выключена, упаковка прибавляется по себестоимости.', 'Размер заказа пересчитывает ингредиенты пропорционально весу рецепта. Упаковка и работа не пересчитываются.', 'Вес считается по ингредиентам в граммах и по штучным ингредиентам с указанным весом одной штуки. Упаковка в вес не входит.'],
+    backup: 'Резервная копия', copyData: 'Скопировать данные', copiedData: 'Данные скопированы', download: 'Скачать файл', dlNo: 'Скачивание недоступно в этом окне', dlFail: 'Файл не сохранён',
+    restore: 'Восстановить из копии', pickFile: 'Открыть файл копии', restoreHint: 'Вставьте скопированные данные и нажмите кнопку. Текущие продукты и ингредиенты будут заменены.', restoreBtn: 'Заменить данные', restoreSure: 'Нажмите ещё раз для замены', restored: 'Данные восстановлены', badJson: 'Не удалось прочитать данные',
+    quota: 'Хранилище заполнено. Удалите лишнее и попробуйте снова.', writeFail: 'Не удалось сохранить изменения.', copyHint: 'Скопируйте текст вручную:', close: 'Закрыть'
+  },
+  en: {
+    brand: 'Cost & pricing', navs_products: 'Products', navs_overview: 'Overview', navs_ingredients: 'Items', navs_shopping: 'Shopping', navs_options: 'Settings', nav_products: 'Products', nav_overview: 'Overview', nav_ingredients: 'Ingredients', nav_shopping: 'Shopping', nav_options: 'Settings',
+    loading: 'Loading data…', slow: 'The data hasn’t loaded yet. The page keeps trying; check your connection.', staleData: 'Can’t reach the saved data: numbers may be out of date.',
+    nodb: 'Saved data isn’t available in this view.', dataErr: 'Couldn’t connect to the data.', nodbHint: 'Open the calculator from its Claude link to see the recipes.', errHint: 'Check your connection and reload the page.', ro: 'View only', roNote: 'View only: changes here aren’t saved.',
+    saving: 'Saving…', saved: 'Saved', search: 'Find a product', newProduct: '+ New product', newName: 'New product', copySuffix: ' (copy)', pick: 'Product',
+    name: 'Product name', markup: 'Markup, %', order: 'Order size, kg', pieces: 'Pieces per batch', hours: 'Labor, hours', duplicate: 'Duplicate', del: 'Delete', delSure: 'Delete for good?',
+    price: 'Client price', exact: v => `before rounding ${v}`, cost: 'Cost', profit: 'Profit', margin: 'Margin', weight: 'Weight', recipeOf: w => `recipe ${w}`, perKg: 'Price per kg', perPiece: 'Price per piece', usd: 'In dollars',
+    seg_ing: 'ingredients', seg_pack: 'packaging', seg_labor: 'labor', seg_over: 'overhead', seg_prof: 'profit',
+    ingSec: 'Ingredients', packSec: 'Packaging', colItem: 'Ingredient', colPack: 'Packaging', colQty: 'Amount', colScaled: 'For order', colUnit: 'Price', colCost: 'Cost', colShare: 'Share', remove: 'Remove line',
+    addIng: 'Add an ingredient…', addPack: 'Add packaging…', emptyLines: 'No ingredients yet. Add them from the list below.', noPack: 'No packaging listed.', missing: 'ingredient deleted',
+    scaled: (o, w, k) => `Ingredients scaled to a ${o} order: recipe ${w}, factor ${k}. Packaging and labor stay as they are.`,
+    g: 'g', kg: 'kg', pcs: 'pcs', emptyTitle: 'No products yet', emptyText: 'Create your first product, or restore a backup in Settings.',
+    overview: 'Product overview', range: (a, b) => `Price per kg runs from ${a} to ${b}`, nProducts: n => `${n} product${sEn(n)}`, ovHint: 'Select a name to open the product.',
+    oc_name: 'Product', oc_weight: 'Weight', oc_cost: 'Cost', oc_price: 'Price', oc_profit: 'Profit', oc_margin: 'Margin', oc_perKg: 'Price per kg', oc_bar: 'Price per kg compared',
+    libTitle: 'Ingredients and packaging', nItems: n => `${n} item${sEn(n)}`,
+    dupTitle: n => `${n} name${sEn(n)} with more than one price`,
+    dupHint: 'The same name appears with different prices or pack sizes. Choose “Keep this one” on the right price: every recipe switches to it and the other versions are removed.',
+    diffPrices: 'different price per kg', keep: 'Keep this one', merged: p => `Versions merged. Recipes updated: ${p}`,
+    f_all: 'All', f_ing: 'Ingredients', f_pack: 'Packaging', f_check: 'No date or out of date', isearch: 'Find an ingredient',
+    colName: 'Name', colKind: 'Type', colPrice: 'Pack price, ₽', colSize: 'Pack size', colUnitSel: 'Unit', colPer: 'Per kg or piece', colDate: 'Price updated', colUsed: 'Used in', colVariant: 'Version',
+    kindIng: 'ingredient', kindPack: 'packaging', gpp: 'weight of 1 pc, g', noDate: 'no date', check: 'check',
+    usedIn: n => n ? `in ${n} recipe${sEn(n)}` : 'not used', inUse: 'Used in recipes',
+    newIng: 'New ingredient', addBtn: 'Add', added: 'Added', deletedProduct: 'Product deleted', deletedLine: 'Line removed', deletedIng: 'Ingredient deleted', undo: 'Undo',
+    shopTitle: 'Shopping', shopHint: 'Pick products and how many batches. The list works out the grams you need and how many packs to buy.', addToList: 'Add a product…', batches: 'batches',
+    shopEmpty: 'Add a product to build the shopping list.', spend: 'Total to buy', useCost: 'Used in products', need: 'Need', packCol: 'Pack', buy: 'Buy, packs', spendCol: 'Cost',
+    copyList: 'Copy list', copied: 'List copied', listLine: (n, q, p, s) => `${n}: ${q}, buy ${p} pack${sEn(p)} (${s})`,
+    options: 'Settings', defMarkup: 'Markup for new products, %', packMarkup: 'Apply markup to packaging', laborRate: 'Labor cost per hour, ₽', overhead: 'Overhead, % of ingredients and packaging',
+    round: 'Round price up to', roundNone: 'no rounding', usdRate: 'Exchange rate: rubles per $1 (blank hides dollars)', staleDays: 'Days before a price needs checking',
+    how: 'How it’s calculated', howList: ['Cost = ingredients + packaging + labor + overhead.', 'Client price = cost × (1 + markup). With packaging markup off, packaging is added at cost.', 'Order size scales ingredients in proportion to the recipe weight. Packaging and labor are not scaled.', 'Weight counts ingredients in grams, and ingredients sold by the piece when a piece weight is set. Packaging is not counted.'],
+    backup: 'Backup', copyData: 'Copy data', copiedData: 'Data copied', download: 'Download file', dlNo: 'Downloads aren’t available in this view', dlFail: 'File not saved',
+    restore: 'Restore from backup', pickFile: 'Open backup file', restoreHint: 'Paste copied data and press the button. Current products and ingredients will be replaced.', restoreBtn: 'Replace data', restoreSure: 'Press again to replace', restored: 'Data restored', badJson: 'Couldn’t read that data',
+    quota: 'Storage is full. Delete something and try again.', writeFail: 'Couldn’t save changes.', copyHint: 'Copy the text by hand:', close: 'Close'
+  }
+};
+
+const S = {lang: 'ru', view: 'products', sel: null, ings: new Map(), prods: new Map(), set: {...DEF}, got: {i: false, p: false, s: false}, live: false, mode: 'loading', ro: false,
+  saving: 0, everSaved: false, q: '', iq: '', kind: 'all', sort: {k: 'perKg', d: -1}, plan: [], delArm: null};
+const t = (k, ...a) => { const v = T[S.lang][k] ?? T.en[k] ?? k; return typeof v === 'function' ? v(...a) : v; };
+
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem('pcc:' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('pcc:' + k, JSON.stringify(v)); } catch {} }
+};
+
+// ---------- formatting ----------
+const NF = {};
+const fmt = (k, o) => NF[S.lang + k] || (NF[S.lang + k] = new Intl.NumberFormat(S.lang === 'ru' ? 'ru-RU' : 'en-US', o));
+const nf = (v, d = 0) => fmt('n' + d, {minimumFractionDigits: d, maximumFractionDigits: d}).format(v || 0);
+const qn = v => fmt('q', {maximumFractionDigits: 2}).format(v || 0);
+const rub = (v, d = 0) => fmt('r' + d, {style: 'currency', currency: 'RUB', currencyDisplay: 'narrowSymbol', minimumFractionDigits: d, maximumFractionDigits: d}).format(v || 0);
+const usd = v => fmt('u', {style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol', minimumFractionDigits: 2, maximumFractionDigits: 2}).format(v || 0);
+const pct = v => fmt('p', {style: 'percent', maximumFractionDigits: 1}).format(v || 0);
+const kgs = g => nf(g / 1000, 3) + '\u00a0' + t('kg');
+const unitTxt = u => t(u === 'pcs' ? 'pcs' : 'g');
+const inv = v => v === null || v === undefined || v === '' || !isFinite(+v) ? '' : String(Math.round(+v * 10000) / 10000).replace('.', S.lang === 'ru' ? ',' : '.');
+const pn = s => { s = String(s ?? '').replace(/[\s\u00a0]/g, '').replace(',', '.'); if (s === '') return null; const n = parseFloat(s); return isFinite(n) ? n : null; };
+const fin = v => v === null || v === undefined || v === '' || !isFinite(+v) ? null : +v;
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const ymd = s => /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+const ageDays = s => { const m = ymd(s); if (!m) return Infinity; const a = new Date(); a.setHours(0, 0, 0, 0); return Math.round((a - new Date(+m[1], m[2] - 1, +m[3])) / 864e5); };
+const dateTxt = s => { const m = ymd(s); return m ? new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString(S.lang === 'ru' ? 'ru-RU' : 'en-US', {day: 'numeric', month: 'short', year: 'numeric'}) : t('noDate'); };
+const norm = s => String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/["'«»]/g, '').replace(/\s+/g, ' ').trim();
+const byName = (a, b) => String(a.name).localeCompare(String(b.name), S.lang);
+const clone = o => JSON.parse(JSON.stringify(o ?? {}));
+const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const okId = id => typeof id === 'string' && /^[A-Za-z0-9_\-.~:@+]{1,100}$/.test(id) && id !== '.' && id !== '..';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// ---------- model ----------
+const unitPrice = it => it && +it.size > 0 ? (+it.price || 0) / +it.size : 0;
+const prodList = () => [...S.prods.values()].sort((a, b) => (a.pos ?? 0) - (b.pos ?? 0) || byName(a, b));
+const cur = () => S.prods.get(S.sel) || null;
+const pdoc = p => ({name: String(p.name ?? '').slice(0, 120), pos: fin(p.pos) ?? 0, markup: fin(p.markup), pieces: fin(p.pieces), hours: fin(p.hours), order: fin(p.order),
+  lines: (p.lines || []).filter(l => l && okId(String(l.i))).map(l => ({i: String(l.i), q: fin(l.q) ?? 0}))});
+const idoc = i => ({name: String(i.name ?? '').slice(0, 120), kind: i.kind === 'pack' ? 'pack' : 'ing', unit: i.unit === 'pcs' ? 'pcs' : 'g', price: fin(i.price) ?? 0, size: fin(i.size) ?? 0,
+  gpp: fin(i.gpp), updated: ymd(i.updated) ? i.updated : null});
+const sdoc = (s = S.set) => ({markup: fin(s.markup) ?? DEF.markup, packMarkup: s.packMarkup !== false, laborRate: fin(s.laborRate) ?? 0, overhead: fin(s.overhead) ?? 0, round: fin(s.round) ?? 0,
+  usd: fin(s.usd), staleDays: fin(s.staleDays) ?? DEF.staleDays});
+
+function calc(p) {
+  const s = S.set;
+  let w = 0;
+  const lines = (p.lines || []).map((ln, idx) => {
+    const it = S.ings.get(ln.i), q = +ln.q || 0, kind = it ? it.kind : 'ing', unit = it ? it.unit : 'g', up = unitPrice(it);
+    const g = kind === 'pack' ? 0 : unit === 'g' ? q : q * (+(it && it.gpp) || 0);
+    w += g;
+    return {idx, it, q, kind, unit, up, g, sq: q, cost: 0};
+  });
+  const order = +p.order > 0 ? +p.order : 0;
+  const scale = order && w > 0 ? order * 1000 / w : 1;
+  let ing = 0, pack = 0;
+  for (const L of lines) {
+    if (L.kind === 'pack') { L.cost = L.up * L.q; pack += L.cost; }
+    else { L.sq = L.q * scale; L.cost = L.up * L.sq; ing += L.cost; }
+  }
+  const labor = (+p.hours || 0) * (+s.laborRate || 0);
+  const over = (+s.overhead || 0) / 100 * (ing + pack);
+  const cost = ing + pack + labor + over;
+  const m = p.markup !== null && p.markup !== undefined && isFinite(+p.markup) ? +p.markup : +s.markup || 0;
+  const exact = s.packMarkup !== false ? cost * (1 + m) : (cost - pack) * (1 + m) + pack;
+  const step = +s.round || 0;
+  const price = step > 0 ? Math.ceil(exact / step - 1e-9) * step : exact;
+  const profit = price - cost, kg = w * scale / 1000, pieces = +p.pieces > 0 ? +p.pieces * scale : 0;
+  return {lines, w, scale, order, ing, pack, labor, over, cost, m, exact, price, profit, margin: price > 0 ? profit / price : 0, kg,
+    perKg: kg > 0 ? price / kg : 0, pieces, perPiece: pieces ? price / pieces : 0, usd: +s.usd > 0 ? price / +s.usd : 0};
+}
+
+function usage() {
+  const u = new Map();
+  for (const p of S.prods.values()) for (const l of p.lines || []) { if (!u.has(l.i)) u.set(l.i, new Set()); u.get(l.i).add(p.name); }
+  return u;
+}
+function dupGroups() {
+  const g = new Map();
+  for (const it of S.ings.values()) {
+    if (it.kind === 'pack') continue;
+    const k = norm(it.name); if (!k) continue;
+    if (!g.has(k)) g.set(k, []);
+    g.get(k).push(it);
+  }
+  return [...g.values()].filter(a => a.length > 1).map(a => a.sort((x, y) => unitPrice(x) - unitPrice(y))).sort((a, b) => byName(a[0], b[0]));
+}
+
+// ---------- saving ----------
+let db = null;
+const W = {}, timers = {}, dirty = new Set();
+function busy(n) {
+  S.saving = Math.max(0, S.saving + n);
+  if (n < 0) S.everSaved = true;
+  saveEl.textContent = S.ro ? t('ro') : S.saving > 0 ? t('saving') : S.everSaved ? t('saved') : '';
+}
+function werr(e) {
+  const c = e && e.code;
+  if (c === 'invalid_argument' || c === 'not_granted' || c === 'revoked' || c === 'capability_disabled' || c === 'capability_removed') {
+    if (!S.ro) { S.ro = true; showNote(); busy(0); render(); }
+  } else toast(t(c === 'quota_exceeded' ? 'quota' : 'writeFail'));
+}
+function put(path, d) {
+  if (!db || S.ro) return Promise.resolve();
+  const w = W[path] || (W[path] = {busy: false, next: undefined, p: null});
+  w.next = d; dirty.add(path);
+  if (w.busy) return w.p;
+  w.busy = true; busy(1);
+  w.p = (async () => {
+    while (w.next !== undefined) {
+      const x = w.next; w.next = undefined;
+      for (let tries = 0; ; tries++) {
+        try { if (x === DEL) await db.doc(path).delete(); else await db.doc(path).set(x); break; }
+        catch (e) {
+          const c = e && e.code;
+          if ((c === 'unavailable' || c === 'resource_exhausted') && tries < 3) { await sleep(700 * 2 ** tries + Math.random() * 400); continue; }
+          werr(e); w.next = undefined; break;
+        }
+      }
+    }
+    w.busy = false; busy(-1);
+    if (!timers[path]) dirty.delete(path);
+  })();
+  return w.p;
+}
+function touch(path, get) { dirty.add(path); clearTimeout(timers[path]); timers[path] = setTimeout(() => { delete timers[path]; put(path, get()); }, 900); }
+function save(path, get) { clearTimeout(timers[path]); delete timers[path]; return put(path, get()); }
+
+function applyDocs(old, snap, col) {
+  const m = new Map();
+  for (const d of snap.docs) {
+    if (!okId(d.id)) continue;
+    if (dirty.has(col + '/' + d.id)) { if (old.has(d.id)) m.set(d.id, old.get(d.id)); continue; }
+    m.set(d.id, {...clone(d.data()), id: d.id});
+  }
+  return m;
+}
+async function connect() {
+  const timer = setTimeout(() => { if (!S.live) { S.mode = 'slow'; showNote(); render(); } }, 10000);
+  try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch { db = null; }
+  if (!db) { clearTimeout(timer); S.mode = 'nodb'; showNote(); render(); return; }
+  const done = () => { if (S.got.i && S.got.p && S.got.s && !S.live) { clearTimeout(timer); S.live = true; S.mode = 'live'; showNote(); changed(true); } };
+  const fail = e => { clearTimeout(timer); if (e && e.code === 'revoked') { S.ro = true; busy(0); } else S.mode = 'err'; showNote(); render(); };
+  try {
+    db.collection('ingredients').onSnapshot(snap => { S.ings = applyDocs(S.ings, snap, 'ingredients'); if (!snap.metadata?.fromCache) S.got.i = true; done(); changed(); }, fail);
+    db.collection('products').onSnapshot(snap => { S.prods = applyDocs(S.prods, snap, 'products'); if (!snap.metadata?.fromCache) S.got.p = true; done(); changed(); }, fail);
+    db.doc('settings/main').onSnapshot(snap => {
+      if (!dirty.has('settings/main')) S.set = {...DEF, ...(snap.exists ? clone(snap.data()) : {})};
+      if (!snap.metadata?.fromCache) S.got.s = true; done(); changed();
+    }, fail);
+  } catch (e) { fail(e); }
+}
+
+// ---------- notices ----------
+function showNote() {
+  const m = S.ro ? t('roNote') : S.mode === 'nodb' ? t('nodb') : S.mode === 'err' ? t('dataErr') : S.mode === 'slow' ? (S.prods.size ? t('staleData') : '') : '';
+  noteEl.textContent = m; noteEl.hidden = !m;
+}
+let toastTimer = null, undoFn = null;
+function toast(msg, undo) {
+  $('#toast-msg').textContent = msg;
+  const b = $('#toast-undo'); undoFn = undo || null; b.hidden = !undo; b.textContent = t('undo');
+  $('#toast').hidden = false; clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $('#toast').hidden = true; undoFn = null; }, undo ? 8000 : 3200);
+}
+$('#toast-undo').addEventListener('click', () => { const f = undoFn; undoFn = null; $('#toast').hidden = true; if (f) f(); });
+function copyBox(text) {
+  const box = document.createElement('div'); box.id = 'copybox';
+  box.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${esc(t('copyHint'))}"><p>${esc(t('copyHint'))}</p><textarea readonly></textarea><button type="button" class="pri">${esc(t('close'))}</button></div>`;
+  box.querySelector('textarea').value = text;
+  box.querySelector('button').onclick = () => box.remove();
+  document.body.append(box); box.querySelector('textarea').select();
+}
+async function copy(text, ok) { try { await navigator.clipboard.writeText(text); toast(ok); } catch { copyBox(text); } }
+
+// ---------- views ----------
+const roA = () => S.ro || !db ? ' disabled' : '';
+const unitCell = L => !L.it ? '—' : L.unit === 'pcs' ? `${rub(L.up, 2)}/${t('pcs')}` : `${rub(L.up * 1000)}/${t('kg')}`;
+const perUnitTxt = i => i.unit === 'pcs' ? `${rub(unitPrice(i), 2)}/${t('pcs')}` : `${rub(unitPrice(i) * 1000)}/${t('kg')}`;
+const optLabel = i => `${i.name} · ${rub(i.price, +i.price % 1 ? 2 : 0)} / ${qn(i.size)} ${unitTxt(i.unit)}`;
+const weightTxt = R => !R.w ? '—' : R.scale !== 1 ? `${kgs(R.w * R.scale)} (${t('recipeOf', kgs(R.w))})` : kgs(R.w);
+const segs = R => { const P = Math.max(R.price, R.cost, 1e-9); return [['ing', R.ing, 'var(--teal)'], ['pack', R.pack, 'var(--t2)'], ['labor', R.labor, 'var(--t3)'], ['over', R.over, 'var(--grey)'], ['prof', Math.max(0, R.profit), 'var(--ink)']].map(([k, v, c]) => ({k, v, c, w: v / P * 100})); };
+function options(kind, sel) {
+  const items = [...S.ings.values()].filter(i => i.kind === kind || i.id === sel).sort(byName);
+  return (sel && S.ings.has(sel) ? '' : `<option value="" selected>— ${esc(sel ? t('missing') : '')}</option>`) + items.map(i => `<option value="${esc(i.id)}"${i.id === sel ? ' selected' : ''}>${esc(optLabel(i))}</option>`).join('');
+}
+const addSel = kind => `<select id="add-${kind}" class="add" data-act="addline" data-kind="${kind}"${roA()}><option value="">${esc(t(kind === 'pack' ? 'addPack' : 'addIng'))}</option>${[...S.ings.values()].filter(i => i.kind === kind).sort(byName).map(i => `<option value="${esc(i.id)}">${esc(optLabel(i))}</option>`).join('')}</select>`;
+
+function lineRow(L, R, pack) {
+  const n = L.idx, ro = roA(), u = esc(unitTxt(L.unit));
+  return `<tr><td class="nm"><select id="ln-${n}-i" data-f="l.i" data-n="${n}" aria-label="${esc(t(pack ? 'colPack' : 'colItem'))}"${ro}>${options(pack ? 'pack' : 'ing', L.it ? L.it.id : (cur().lines[n] || {}).i)}</select>${L.it ? '' : `<span class="warn">${esc(t('missing'))}</span>`}</td>
+<td class="num q"><span class="qty"><input id="ln-${n}-q" data-f="l.q" data-n="${n}" inputmode="decimal" autocomplete="off" value="${esc(inv(L.q))}" aria-label="${esc(t('colQty'))}"${ro}><span class="u">${u}</span></span></td>
+${!pack && R.scale !== 1 ? `<td class="num sc" data-c="ls-${n}">${qn(L.sq)} ${u}</td>` : ''}<td class="num mute up" data-c="lu-${n}">${unitCell(L)}</td><td class="num c" data-c="lc-${n}">${rub(L.cost, 2)}</td>
+${pack ? '' : `<td class="sh"><span class="share"><span class="num" data-c="lp-${n}">${pct(R.cost ? L.cost / R.cost : 0)}</span><span class="trk"><i data-w="lw-${n}" style="width:${R.cost ? Math.min(100, L.cost / R.cost * 100) : 0}%"></i></span></span></td>`}
+<td class="del"><button type="button" class="x" data-act="ldel" data-n="${n}" aria-label="${esc(t('remove'))}"${ro}>×</button></td></tr>`;
+}
+function linesTable(list, R, pack) {
+  if (!list.length) return `<p class="mute">${esc(t(pack ? 'noPack' : 'emptyLines'))}</p>`;
+  const h = pack ? [t('colPack'), t('colQty'), t('colUnit'), t('colCost')] : [t('colItem'), t('colQty'), ...(R.scale !== 1 ? [t('colScaled')] : []), t('colUnit'), t('colCost'), t('colShare')];
+  return `<div class="scroll-x"><table class="lines stack"><thead><tr>${h.map((x, i) => `<th${i ? ' class="num"' : ''}>${esc(x)}</th>`).join('')}<th><span class="sr">${esc(t('remove'))}</span></th></tr></thead><tbody>${list.map(L => lineRow(L, R, pack)).join('')}</tbody></table></div>`;
+}
+function vEmpty() {
+  return `<div class="wrap emptyv"><h1>${esc(t('emptyTitle'))}</h1><p class="mute">${esc(t('emptyText'))}</p><div class="row"><button type="button" class="pri" data-act="pnew"${roA()}>${esc(t('newProduct'))}</button><a href="#options">${esc(t('nav_options'))}</a></div></div>`;
+}
+function vProducts() {
+  if (!S.prods.size) return vEmpty();
+  const list = prodList();
+  if (!S.prods.has(S.sel)) S.sel = list[0].id;
+  const p = cur(), R = calc(p), ro = roA(), q = norm(S.q);
+  const items = list.map(x => {
+    const r = calc(x);
+    return `<button type="button" class="pitem" data-act="sel" data-id="${esc(x.id)}" aria-current="${x.id === S.sel}"${q && !norm(x.name).includes(q) ? ' hidden' : ''}><b>${esc(x.name)}</b><span class="num" data-c="pl-${esc(x.id)}">${r.cost ? rub(r.price) : '—'}</span><small class="mute">${r.w ? kgs(r.w * r.scale) : ''}</small><small class="mute num" data-c="pm-${esc(x.id)}">${r.cost ? pct(r.margin) : ''}</small></button>`;
+  }).join('');
+  const ingL = R.lines.filter(L => L.kind !== 'pack'), packL = R.lines.filter(L => L.kind === 'pack');
+  const sg = segs(R);
+  return `<div class="wrap pv">
+<aside class="plist" aria-label="${esc(t('nav_products'))}"><input id="q" type="search" data-f="q" placeholder="${esc(t('search'))}" aria-label="${esc(t('search'))}" value="${esc(S.q)}" autocomplete="off"><div id="pitems">${items}</div><button type="button" class="newp" data-act="pnew"${ro}>${esc(t('newProduct'))}</button></aside>
+<article>
+<div class="pick"><label class="sr" for="pick">${esc(t('pick'))}</label><select id="pick" data-act="pick">${list.map(x => `<option value="${esc(x.id)}"${x.id === S.sel ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select><button type="button" data-act="pnew" aria-label="${esc(t('newProduct'))}"${ro}>+</button></div>
+<div class="ph"><div class="nm"><label class="sr" for="pf-name">${esc(t('name'))}</label><input id="pf-name" data-f="p.name" value="${esc(p.name)}" autocomplete="off"${ro}></div>
+<div class="acts"><button type="button" data-act="pdup"${ro}>${esc(t('duplicate'))}</button><button type="button" id="pdel" data-act="pdel"${ro}>${esc(t('del'))}</button></div></div>
+<div class="params">
+<label class="f">${esc(t('markup'))}<input id="pf-markup" data-f="p.markup" inputmode="decimal" autocomplete="off" value="${esc(inv(p.markup === null || p.markup === undefined ? '' : p.markup * 100))}" placeholder="${esc(inv(S.set.markup * 100))}"${ro}></label>
+<label class="f">${esc(t('order'))}<input id="pf-order" data-f="p.order" inputmode="decimal" autocomplete="off" value="${esc(inv(p.order))}" placeholder="${esc(R.w ? nf(R.w / 1000, 3) : '')}"${ro}></label>
+<label class="f">${esc(t('pieces'))}<input id="pf-pieces" data-f="p.pieces" inputmode="decimal" autocomplete="off" value="${esc(inv(p.pieces))}"${ro}></label>
+<label class="f">${esc(t('hours'))}<input id="pf-hours" data-f="p.hours" inputmode="decimal" autocomplete="off" value="${esc(inv(p.hours))}"${ro}></label>
+</div>
+<section class="hero" aria-label="${esc(t('price'))}">
+<div><span class="lbl">${esc(t('price'))}</span><div class="big" data-c="price">${rub(R.price)}</div><p class="subs mute"><span data-c="usd">${+S.set.usd > 0 ? '≈ ' + usd(R.usd) : ''}</span><span data-c="exact">${R.price !== R.exact ? esc(t('exact', rub(R.exact))) : ''}</span></p></div>
+<div class="figs">
+<div class="fig"><span>${esc(t('cost'))}</span><b data-c="cost">${rub(R.cost)}</b></div>
+<div class="fig"><span>${esc(t('profit'))}</span><b data-c="profit">${rub(R.profit)}</b></div>
+<div class="fig"><span>${esc(t('margin'))}</span><b data-c="margin">${R.price ? pct(R.margin) : '—'}</b></div>
+<div class="fig"><span>${esc(t('weight'))}</span><b data-c="weight">${weightTxt(R)}</b></div>
+<div class="fig"><span>${esc(t('perKg'))}</span><b data-c="perKg">${R.kg ? rub(R.perKg) : '—'}</b></div>
+<div class="fig"><span>${esc(t('perPiece'))}</span><b data-c="perPiece">${R.pieces ? rub(R.perPiece) : '—'}</b></div>
+</div>
+<div class="bar" aria-hidden="true">${sg.map(s => `<i data-w="sg-${s.k}" style="width:${s.w}%;background:${s.c}"></i>`).join('')}</div>
+<div class="keys">${sg.map(s => `<span style="--c:${s.c}" data-z="${s.k}"${s.v > 0 ? '' : ' hidden'}><b data-c="sk-${s.k}">${rub(s.v)}</b> ${esc(t('seg_' + s.k))}</span>`).join('')}</div>
+</section>
+<p class="scal mute" data-c="scal">${R.scale !== 1 ? esc(t('scaled', kgs(R.order * 1000), kgs(R.w), nf(R.scale, 2))) : ''}</p>
+<section class="sec"><h2>${esc(t('ingSec'))} <small class="mute" data-c="ingT">${rub(R.ing, 2)}</small></h2>${linesTable(ingL, R, false)}${addSel('ing')}</section>
+<section class="sec"><h2>${esc(t('packSec'))} <small class="mute" data-c="packT">${rub(R.pack, 2)}</small></h2>${linesTable(packL, R, true)}${addSel('pack')}</section>
+</article></div>`;
+}
+function vOverview() {
+  if (!S.prods.size) return vEmpty();
+  const rows = prodList().map(p => ({p, R: calc(p)}));
+  const val = {name: x => x.p.name, weight: x => x.R.kg, cost: x => x.R.cost, price: x => x.R.price, profit: x => x.R.profit, margin: x => x.R.margin, perKg: x => x.R.perKg};
+  const {k, d} = S.sort;
+  rows.sort((a, b) => { const A = val[k](a), B = val[k](b); return (typeof A === 'string' ? A.localeCompare(B, S.lang) : A - B) * d; });
+  const kgRows = rows.filter(x => x.R.kg > 0 && x.R.cost > 0), per = kgRows.map(x => x.R.perKg);
+  const hi = Math.max(0, ...per), lo = per.length ? Math.min(...per) : 0;
+  const cols = [['name', 0], ['weight', 1], ['cost', 1], ['price', 1], ['profit', 1], ['margin', 1], ['perKg', 1]];
+  return `<div class="wrap ov"><h1>${esc(kgRows.length > 1 ? t('range', rub(lo), rub(hi)) : t('overview'))}</h1><p class="sub mute">${esc(t('nProducts', rows.length))}. ${esc(t('ovHint'))}</p>
+<div class="scroll-x"><table class="stack"><thead><tr>${cols.map(([c, num]) => `<th${num ? ' class="num"' : ''}><button type="button" data-act="sort" data-k="${c}">${esc(t('oc_' + c))}${k === c ? (d > 0 ? ' ↑' : ' ↓') : ''}</button></th>`).join('')}<th>${esc(t('oc_bar'))}</th></tr></thead><tbody>
+${rows.map(({p, R}) => `<tr><td class="nm"><button type="button" class="lnk" data-act="open" data-id="${esc(p.id)}">${esc(p.name)}</button></td><td class="num">${R.w ? kgs(R.kg * 1000) : '—'}</td><td class="num">${rub(R.cost)}</td><td class="num">${rub(R.price)}</td><td class="num">${rub(R.profit)}</td><td class="num">${R.price ? pct(R.margin) : '—'}</td><td class="num">${R.kg && R.cost ? rub(R.perKg) : '—'}</td><td class="barc">${R.kg && R.cost ? `<i style="width:${hi ? R.perKg / hi * 100 : 0}%"></i>` : ''}</td></tr>`).join('')}
+</tbody></table></div></div>`;
+}
+function libItems() {
+  const q = norm(S.iq), lim = +S.set.staleDays || DEF.staleDays;
+  return [...S.ings.values()].filter(i => (S.kind === 'all' || (S.kind === 'check' ? ageDays(i.updated) > lim : i.kind === S.kind)) && (!q || norm(i.name).includes(q)))
+    .sort((a, b) => a.kind === b.kind ? byName(a, b) : a.kind === 'pack' ? 1 : -1);
+}
+function libRows() {
+  const U = usage(), ro = roA(), lim = +S.set.staleDays || DEF.staleDays;
+  const rows = libItems();
+  if (!rows.length) return `<tr><td colspan="8" class="mute">—</td></tr>`;
+  return rows.map(i => {
+    const id = esc(i.id), used = (U.get(i.id) || new Set()).size, age = ageDays(i.updated);
+    return `<tr><td class="nm"><input id="ig-${id}-name" data-f="i.name" data-id="${id}" value="${esc(i.name)}" aria-label="${esc(t('colName'))}" autocomplete="off"${ro}></td>
+<td><select id="ig-${id}-kind" data-f="i.kind" data-id="${id}" aria-label="${esc(t('colKind'))}"${ro}><option value="ing"${i.kind !== 'pack' ? ' selected' : ''}>${esc(t('kindIng'))}</option><option value="pack"${i.kind === 'pack' ? ' selected' : ''}>${esc(t('kindPack'))}</option></select></td>
+<td class="num"><input class="n" id="ig-${id}-price" data-f="i.price" data-id="${id}" inputmode="decimal" autocomplete="off" value="${esc(inv(i.price))}" aria-label="${esc(t('colPrice'))}"${ro}></td>
+<td class="num"><span class="qty"><input class="n" id="ig-${id}-size" data-f="i.size" data-id="${id}" inputmode="decimal" autocomplete="off" value="${esc(inv(i.size))}" aria-label="${esc(t('colSize'))}"${ro}><select id="ig-${id}-unit" data-f="i.unit" data-id="${id}" aria-label="${esc(t('colUnitSel'))}"${ro}><option value="g"${i.unit !== 'pcs' ? ' selected' : ''}>${esc(t('g'))}</option><option value="pcs"${i.unit === 'pcs' ? ' selected' : ''}>${esc(t('pcs'))}</option></select></span>${i.unit === 'pcs' && i.kind !== 'pack' ? `<label class="gpp">${esc(t('gpp'))}<input class="n" id="ig-${id}-gpp" data-f="i.gpp" data-id="${id}" inputmode="decimal" autocomplete="off" value="${esc(inv(i.gpp))}"${ro}></label>` : ''}</td>
+<td class="num mute" data-c="iu-${id}">${esc(perUnitTxt(i))}</td>
+<td>${i.updated ? esc(dateTxt(i.updated)) : `<span class="mute">${esc(t('noDate'))}</span>`}${i.updated && age > lim ? ` <span class="badge w">${esc(t('check'))}</span>` : ''}</td>
+<td class="mute">${esc(t('usedIn', used))}</td>
+<td><button type="button" class="x" data-act="idel" data-id="${id}" aria-label="${esc(t('del'))}"${used || ro ? ` disabled title="${esc(used ? t('inUse') : t('ro'))}"` : ''}>×</button></td></tr>`;
+  }).join('');
+}
+function vIngredients() {
+  const U = usage(), groups = dupGroups(), ro = roA();
+  const dups = !groups.length ? '' : `<details class="dups" open><summary><h2>${esc(t('dupTitle', groups.length))}</h2></summary><p class="mute">${esc(t('dupHint'))}</p>
+${groups.map(g => `<div class="dup"><h3>${esc(g[0].name)}${new Set(g.map(i => unitPrice(i).toFixed(5))).size > 1 ? ` <span class="badge w">${esc(t('diffPrices'))}</span>` : ''}</h3>
+${g.map(i => `<div class="vrow"><div><b>${esc(rub(i.price, +i.price % 1 ? 2 : 0))} / ${esc(qn(i.size))} ${esc(unitTxt(i.unit))}</b><span class="mute">${esc(perUnitTxt(i))}</span></div><div class="mute">${esc([...(U.get(i.id) || [])].join(', ') || t('usedIn', 0))}</div><button type="button" data-act="keep" data-id="${esc(i.id)}"${ro}>${esc(t('keep'))}</button></div>`).join('')}
+</div>`).join('')}</details>`;
+  const chips = ['all', 'ing', 'pack', 'check'].map(k => `<button type="button" data-act="kind" data-k="${k}" aria-pressed="${S.kind === k}">${esc(t('f_' + k))}</button>`).join('');
+  return `<div class="wrap lib"><h1>${esc(t('libTitle'))}</h1><p class="mute">${esc(t('nItems', S.ings.size))}</p>${dups}
+<form id="newi" class="newi" autocomplete="off"><label class="f">${esc(t('newIng'))}<input id="ni-name" placeholder="${esc(t('colName'))}"${ro}></label>
+<label class="f">${esc(t('colKind'))}<select id="ni-kind"${ro}><option value="ing">${esc(t('kindIng'))}</option><option value="pack">${esc(t('kindPack'))}</option></select></label>
+<label class="f">${esc(t('colPrice'))}<input id="ni-price" inputmode="decimal"${ro}></label><label class="f">${esc(t('colSize'))}<input id="ni-size" inputmode="decimal"${ro}></label>
+<label class="f">${esc(t('colUnitSel'))}<select id="ni-unit"${ro}><option value="g">${esc(t('g'))}</option><option value="pcs">${esc(t('pcs'))}</option></select></label><button type="submit" class="pri"${ro}>${esc(t('addBtn'))}</button></form>
+<input id="iq" type="search" data-f="iq" placeholder="${esc(t('isearch'))}" aria-label="${esc(t('isearch'))}" value="${esc(S.iq)}" autocomplete="off"><div class="chips" role="group">${chips}</div>
+<div class="scroll-x"><table class="libt stack"><thead><tr><th>${esc(t('colName'))}</th><th>${esc(t('colKind'))}</th><th class="num">${esc(t('colPrice'))}</th><th class="num">${esc(t('colSize'))}</th><th class="num">${esc(t('colPer'))}</th><th>${esc(t('colDate'))}</th><th>${esc(t('colUsed'))}</th><th><span class="sr">${esc(t('del'))}</span></th></tr></thead><tbody id="libb">${libRows()}</tbody></table></div></div>`;
+}
+function shopNeeds() {
+  const need = new Map();
+  for (const x of S.plan) {
+    const p = S.prods.get(x.p), n = +x.n || 0;
+    if (!p || n <= 0) continue;
+    for (const L of calc(p).lines) if (L.it) need.set(L.it.id, (need.get(L.it.id) || 0) + L.sq * n);
+  }
+  return [...need].map(([id, q]) => { const it = S.ings.get(id), packs = +it.size > 0 ? Math.ceil(q / it.size - 1e-9) : 0; return {it, q, packs, spend: packs * (+it.price || 0), use: q * unitPrice(it)}; })
+    .sort((a, b) => a.it.kind === b.it.kind ? byName(a.it, b.it) : a.it.kind === 'pack' ? 1 : -1);
+}
+function shopOut() {
+  const rows = shopNeeds();
+  if (!rows.length) return `<p class="empty">${esc(t('shopEmpty'))}</p>`;
+  const total = rows.reduce((s, r) => s + r.spend, 0), used = rows.reduce((s, r) => s + r.use, 0);
+  return `<div class="tot"><div><span>${esc(t('spend'))}</span><b class="big2">${rub(total)}</b></div><div><span>${esc(t('useCost'))}</span><b>${rub(used)}</b></div><button type="button" data-act="copylist">${esc(t('copyList'))}</button></div>
+<div class="scroll-x"><table class="stack"><thead><tr><th>${esc(t('colItem'))}</th><th class="num">${esc(t('need'))}</th><th class="num">${esc(t('packCol'))}</th><th class="num">${esc(t('buy'))}</th><th class="num">${esc(t('spendCol'))}</th></tr></thead><tbody>
+${rows.map(r => `<tr><td class="nm">${esc(r.it.name)}</td><td class="num">${qn(r.q)} ${esc(unitTxt(r.it.unit))}</td><td class="num">${qn(r.it.size)} ${esc(unitTxt(r.it.unit))}</td><td class="num"><b>${r.packs}</b></td><td class="num">${rub(r.spend)}</td></tr>`).join('')}
+</tbody></table></div>`;
+}
+function vShopping() {
+  const list = prodList();
+  if (S.got.p) S.plan = S.plan.filter(x => S.prods.has(x.p));
+  const rows = S.plan.map((x, n) => `<div class="prow"><select id="sp-${n}-p" data-f="sp.p" data-n="${n}" aria-label="${esc(t('pick'))}">${list.map(p => `<option value="${esc(p.id)}"${p.id === x.p ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
+<input id="sp-${n}-n" data-f="sp.n" data-n="${n}" inputmode="decimal" autocomplete="off" value="${esc(inv(x.n))}" aria-label="${esc(t('batches'))}"><span class="mute">${esc(t('batches'))}</span><button type="button" class="x" data-act="spdel" data-n="${n}" aria-label="${esc(t('remove'))}">×</button></div>`).join('');
+  return `<div class="wrap narrow shop"><h1>${esc(t('shopTitle'))}</h1><p class="mute">${esc(t('shopHint'))}</p>
+<div class="plan">${rows}<select id="sp-add" data-act="spadd" aria-label="${esc(t('addToList'))}"><option value="">${esc(t('addToList'))}</option>${list.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></div><div id="shop-out">${shopOut()}</div></div>`;
+}
+function vOptions() {
+  const s = S.set, ro = roA();
+  const fld = (id, f, label, v) => `<label class="f">${esc(t(label))}<input id="${id}" data-f="${f}" inputmode="decimal" autocomplete="off" value="${esc(inv(v))}"${ro}></label>`;
+  return `<div class="wrap narrow opt"><h1>${esc(t('options'))}</h1><div class="opts">
+${fld('s-markup', 's.markup', 'defMarkup', s.markup * 100)}
+<label class="chk"><input type="checkbox" id="s-pack" data-f="s.packMarkup"${s.packMarkup !== false ? ' checked' : ''}${ro}> ${esc(t('packMarkup'))}</label>
+${fld('s-labor', 's.laborRate', 'laborRate', s.laborRate)}${fld('s-over', 's.overhead', 'overhead', s.overhead)}
+<label class="f">${esc(t('round'))}<select id="s-round" data-f="s.round"${ro}>${[0, 10, 50, 100].map(v => `<option value="${v}"${(+s.round || 0) === v ? ' selected' : ''}>${esc(v ? rub(v) : t('roundNone'))}</option>`).join('')}</select></label>
+${fld('s-usd', 's.usd', 'usdRate', s.usd)}${fld('s-stale', 's.staleDays', 'staleDays', s.staleDays)}</div>
+<section><h2>${esc(t('how'))}</h2><ul>${t('howList').map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>
+<section><h2>${esc(t('backup'))}</h2><div class="row"><button type="button" data-act="copydata">${esc(t('copyData'))}</button><button type="button" data-act="dl">${esc(t('download'))}</button></div>
+<label class="f" style="margin-top:16px">${esc(t('restore'))}<textarea id="restore-txt" rows="4" placeholder="{ … }"${ro}></textarea></label><label class="f">${esc(t('pickFile'))}<input type="file" id="restore-file" accept=".json,application/json,text/plain"${ro}></label><p class="mute">${esc(t('restoreHint'))}</p><button type="button" data-act="restore"${ro}>${esc(t('restoreBtn'))}</button></section></div>`;
+}
+const RENDER = {products: vProducts, overview: vOverview, ingredients: vIngredients, shopping: vShopping, options: vOptions};
+
+// ---------- render & paint ----------
+const inField = () => { const a = document.activeElement; return !!a && main.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); };
+let pend = false, down = false, queued = null;
+const release = () => { down = false; if (queued) { const f = queued; queued = null; setTimeout(f, 0); } };
+document.addEventListener('pointerdown', () => { down = true; }, true);
+document.addEventListener('pointerup', release, true);
+document.addEventListener('pointercancel', release, true);
+function later(fn) { if (down) queued = fn; else setTimeout(fn, 0); }
+function soon() { pend = true; later(() => { if (pend && !inField()) render(); }); }
+function render(focusId) {
+  pend = false;
+  const a = document.activeElement, id = focusId || (a && main.contains(a) ? a.id : null);
+  const sel = !focusId && a && a.id === id && typeof a.selectionStart === 'number' ? [a.selectionStart, a.selectionEnd] : null;
+  const hasData = S.prods.size || S.ings.size;
+  main.innerHTML = !hasData && !S.live ? `<div class="wrap"><p class="load">${esc(t(S.mode === 'nodb' ? 'nodbHint' : S.mode === 'err' ? 'errHint' : S.mode === 'slow' ? 'slow' : 'loading'))}</p></div>` : RENDER[S.view]();
+  if (id) { const e = document.getElementById(id); if (e) { e.focus({preventScroll: true}); if (sel) try { e.setSelectionRange(sel[0], sel[1]); } catch {} } }
+}
+function changed(force) { if (!force && inField()) { pend = true; paint(); return; } soon(); }
+main.addEventListener('focusout', () => setTimeout(() => { if (pend && !inField()) soon(); }, 0));
+
+function fill(V, Wd) {
+  for (const e of main.querySelectorAll('[data-c]')) { const k = e.dataset.c; if (k in V && e.textContent !== V[k]) e.textContent = V[k]; }
+  for (const e of main.querySelectorAll('[data-w]')) { const k = e.dataset.w; if (k in Wd) e.style.width = Wd[k] + '%'; }
+}
+function paint() {
+  if (S.view === 'products') {
+    const p = cur(); if (!p) return;
+    const R = calc(p), V = {}, Wd = {};
+    Object.assign(V, {price: rub(R.price), exact: R.price !== R.exact ? t('exact', rub(R.exact)) : '', cost: rub(R.cost), profit: rub(R.profit), margin: R.price ? pct(R.margin) : '—', weight: weightTxt(R),
+      perKg: R.kg ? rub(R.perKg) : '—', perPiece: R.pieces ? rub(R.perPiece) : '—', usd: +S.set.usd > 0 ? '≈ ' + usd(R.usd) : '', ingT: rub(R.ing, 2), packT: rub(R.pack, 2),
+      scal: R.scale !== 1 ? t('scaled', kgs(R.order * 1000), kgs(R.w), nf(R.scale, 2)) : '', ['pl-' + p.id]: R.cost ? rub(R.price) : '—', ['pm-' + p.id]: R.cost ? pct(R.margin) : ''});
+    for (const L of R.lines) {
+      V['lc-' + L.idx] = rub(L.cost, 2); V['lu-' + L.idx] = unitCell(L); V['ls-' + L.idx] = `${qn(L.sq)} ${unitTxt(L.unit)}`;
+      V['lp-' + L.idx] = pct(R.cost ? L.cost / R.cost : 0); Wd['lw-' + L.idx] = R.cost ? Math.min(100, L.cost / R.cost * 100) : 0;
+    }
+    const sg = segs(R);
+    for (const s of sg) { V['sk-' + s.k] = rub(s.v); Wd['sg-' + s.k] = s.w; }
+    fill(V, Wd);
+    for (const e of main.querySelectorAll('[data-z]')) { const s = sg.find(x => x.k === e.dataset.z); e.hidden = !(s && s.v > 0); }
+  } else if (S.view === 'ingredients') {
+    const V = {};
+    for (const i of S.ings.values()) V['iu-' + i.id] = perUnitTxt(i);
+    fill(V, {});
+  } else if (S.view === 'shopping') {
+    const o = $('#shop-out'); if (o) o.innerHTML = shopOut();
+  }
+}
+
+// ---------- editing ----------
+function onField(el, f, commit) {
+  const [g, k] = f.split('.');
+  if (f === 'q') { S.q = el.value; const q = norm(S.q); for (const b of main.querySelectorAll('.pitem')) b.hidden = !!q && !norm(b.querySelector('b').textContent).includes(q); return; }
+  if (f === 'iq') { S.iq = el.value; const b = $('#libb'); if (b) b.innerHTML = libRows(); return; }
+  if (g === 'p') {
+    const p = cur(); if (!p) return;
+    if (k === 'name') {
+      p.name = el.value;
+      for (const b of main.querySelectorAll('.pitem')) if (b.dataset.id === p.id) b.querySelector('b').textContent = p.name;
+      for (const o of ($('#pick') || {options: []}).options) if (o.value === p.id) o.textContent = p.name;
+    }
+    else if (k === 'markup') { const v = pn(el.value); p.markup = v === null ? null : v / 100; }
+    else p[k] = pn(el.value);
+    paint();
+    const path = 'products/' + p.id;
+    if (commit) { save(path, () => pdoc(p)); if (k === 'order') soon(); } else touch(path, () => pdoc(p));
+    return;
+  }
+  if (g === 'l') {
+    const p = cur(), ln = p && (p.lines || [])[+el.dataset.n]; if (!ln) return;
+    if (k === 'q') { ln.q = pn(el.value) ?? 0; paint(); commit ? save('products/' + p.id, () => pdoc(p)) : touch('products/' + p.id, () => pdoc(p)); }
+    else if (k === 'i' && commit && el.value) { ln.i = el.value; save('products/' + p.id, () => pdoc(p)); later(() => render()); }
+    return;
+  }
+  if (g === 'i') {
+    const it = S.ings.get(el.dataset.id); if (!it) return;
+    if (k === 'name' || k === 'kind' || k === 'unit') it[k] = el.value; else it[k] = pn(el.value);
+    if (k === 'price' || k === 'size') it.updated = today();
+    paint();
+    const path = 'ingredients/' + it.id;
+    if (commit) { save(path, () => idoc(it)); if (k === 'kind' || k === 'unit') later(() => render()); else if (k === 'name') soon(); } else touch(path, () => idoc(it));
+    return;
+  }
+  if (g === 's') {
+    if (k === 'packMarkup') S.set.packMarkup = el.checked;
+    else if (k === 'markup') { const v = pn(el.value); S.set.markup = v === null ? DEF.markup : v / 100; }
+    else S.set[k] = k === 'round' ? +el.value : pn(el.value);
+    commit ? save('settings/main', () => sdoc()) : touch('settings/main', () => sdoc());
+    return;
+  }
+  if (g === 'sp') {
+    const x = S.plan[+el.dataset.n]; if (!x) return;
+    if (k === 'n') x.n = pn(el.value) ?? 0; else x.p = el.value;
+    LS.set('plan', S.plan); paint();
+  }
+}
+main.addEventListener('input', e => { const f = e.target.dataset && e.target.dataset.f; if (f && e.target.type !== 'checkbox' && e.target.tagName !== 'SELECT') onField(e.target, f, false); });
+main.addEventListener('change', e => { const el = e.target; if (el.dataset.f) onField(el, el.dataset.f, true); else if (el.dataset.act) act(el.dataset.act, el); else if (el.id === 'restore-file') { const f = el.files && el.files[0]; if (f) f.text().then(x => { $('#restore-txt').value = x; }, () => toast(t('badJson'))); } else if (el.id === 'ni-kind') $('#ni-unit').value = el.value === 'pack' ? 'pcs' : 'g'; });
+main.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && b.tagName !== 'SELECT' && main.contains(b) && !b.disabled) act(b.dataset.act, b); });
+main.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id !== 'newi' || S.ro || !db) return;
+  const name = $('#ni-name').value.trim(); if (!name) { $('#ni-name').focus(); return; }
+  const unit = $('#ni-unit').value, id = newId('i');
+  const it = {id, name, kind: $('#ni-kind').value, unit, price: pn($('#ni-price').value) ?? 0, size: pn($('#ni-size').value) ?? (unit === 'pcs' ? 1 : 1000), gpp: null, updated: today()};
+  S.ings.set(id, it); save('ingredients/' + id, () => idoc(it)); S.iq = ''; S.kind = 'all'; render('ni-name'); toast(t('added'));
+});
+const keepSel = () => LS.set('sel', S.sel);
+
+function merge(keepId) {
+  const keep = S.ings.get(keepId); if (!keep) return;
+  const k = norm(keep.name), others = [...S.ings.values()].filter(i => i.id !== keepId && i.kind !== 'pack' && norm(i.name) === k);
+  if (!others.length) return;
+  const ids = new Set(others.map(i => i.id)), before = [], gone = others.map(clone);
+  for (const p of S.prods.values()) {
+    if (!(p.lines || []).some(l => ids.has(l.i))) continue;
+    before.push(clone(p));
+    p.lines = p.lines.map(l => ids.has(l.i) ? {...l, i: keepId} : l);
+    save('products/' + p.id, () => pdoc(p));
+  }
+  for (const i of others) { S.ings.delete(i.id); save('ingredients/' + i.id, () => DEL); }
+  render();
+  toast(t('merged', before.length), () => {
+    for (const i of gone) { S.ings.set(i.id, i); save('ingredients/' + i.id, () => idoc(i)); }
+    for (const p of before) { S.prods.set(p.id, p); save('products/' + p.id, () => pdoc(p)); }
+    render();
+  });
+}
+const backup = () => ({app: 'product-cost-calculator', version: 1, exported: today(), settings: sdoc(), ingredients: [...S.ings.values()].map(i => ({id: i.id, ...idoc(i)})), products: prodList().map(p => ({id: p.id, ...pdoc(p)}))});
+async function download() {
+  try {
+    const d = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
+    if (!d) { toast(t('dlNo')); return; }
+    await d.save({filename: `cost-calculator-${today()}.json`, data: JSON.stringify(backup(), null, 1)});
+  } catch { toast(t('dlFail')); }
+}
+async function restore(btn) {
+  let data; try { data = JSON.parse($('#restore-txt').value); } catch { toast(t('badJson')); return; }
+  if (!data || !Array.isArray(data.ingredients) || !Array.isArray(data.products)) { toast(t('badJson')); return; }
+  if (!btn.dataset.arm) { btn.dataset.arm = '1'; btn.textContent = t('restoreSure'); btn.classList.add('warnb'); setTimeout(() => { if (btn.isConnected) { delete btn.dataset.arm; btn.textContent = t('restoreBtn'); btn.classList.remove('warnb'); } }, 5000); return; }
+  btn.disabled = true;
+  const ings = new Map(data.ingredients.filter(i => i && okId(String(i.id))).map(i => [String(i.id), {...idoc(i), id: String(i.id)}]));
+  const prods = new Map(data.products.filter(p => p && okId(String(p.id))).map(p => [String(p.id), {...pdoc(p), id: String(p.id)}]));
+  const ops = [];
+  for (const id of S.ings.keys()) if (!ings.has(id)) ops.push(['ingredients/' + id, DEL]);
+  for (const id of S.prods.keys()) if (!prods.has(id)) ops.push(['products/' + id, DEL]);
+  for (const i of ings.values()) ops.push(['ingredients/' + i.id, idoc(i)]);
+  for (const p of prods.values()) ops.push(['products/' + p.id, pdoc(p)]);
+  if (data.settings) { S.set = {...DEF, ...sdoc({...DEF, ...data.settings})}; ops.push(['settings/main', sdoc()]); }
+  S.ings = ings; S.prods = prods; render();
+  for (const [path, d] of ops) { await put(path, d); await sleep(60); }
+  toast(t('restored'));
+}
+function act(a, el) {
+  const ro = S.ro || !db;
+  switch (a) {
+    case 'sel': S.sel = el.dataset.id; keepSel(); render(); break;
+    case 'pick': S.sel = el.value; keepSel(); render(); break;
+    case 'open': S.sel = el.dataset.id; keepSel(); go('products'); break;
+    case 'sort': { const k = el.dataset.k; S.sort = {k, d: S.sort.k === k ? -S.sort.d : k === 'name' ? 1 : -1}; render(); break; }
+    case 'kind': S.kind = el.dataset.k; render(); break;
+    case 'spadd': if (el.value) { S.plan.push({p: el.value, n: 1}); LS.set('plan', S.plan); render('sp-' + (S.plan.length - 1) + '-n'); } break;
+    case 'spdel': S.plan.splice(+el.dataset.n, 1); LS.set('plan', S.plan); render(); break;
+    case 'copylist': copy(shopNeeds().map(r => t('listLine', r.it.name, `${qn(r.q)} ${unitTxt(r.it.unit)}`, r.packs, rub(r.spend))).join('\n'), t('copied')); break;
+    case 'copydata': copy(JSON.stringify(backup(), null, 1), t('copiedData')); break;
+    case 'dl': download(); break;
+  }
+  if (ro) return;
+  switch (a) {
+    case 'pnew': {
+      const id = newId('p'), pos = Math.max(0, ...[...S.prods.values()].map(p => +p.pos || 0)) + 1;
+      const p = {id, name: t('newName'), pos, markup: +S.set.markup || DEF.markup, pieces: null, hours: null, order: null, lines: []};
+      S.prods.set(id, p); S.sel = id; keepSel(); save('products/' + id, () => pdoc(p));
+      if (S.view !== 'products') go('products'); else render('pf-name');
+      const f = $('#pf-name'); if (f) { f.focus(); f.select(); }
+      break;
+    }
+    case 'pdup': {
+      const src = cur(); if (!src) break;
+      const id = newId('p'), p = {...clone(src), id, name: src.name + t('copySuffix'), pos: (+src.pos || 0) + 0.5};
+      S.prods.set(id, p); S.sel = id; keepSel(); save('products/' + id, () => pdoc(p)); render('pf-name');
+      break;
+    }
+    case 'pdel': {
+      const p = cur(); if (!p) break;
+      if (S.delArm !== p.id) {
+        S.delArm = p.id; el.textContent = t('delSure'); el.classList.add('warnb');
+        setTimeout(() => { if (S.delArm === p.id) { S.delArm = null; if (el.isConnected) { el.textContent = t('del'); el.classList.remove('warnb'); } } }, 4000);
+        break;
+      }
+      S.delArm = null;
+      const keep = clone(p), list = prodList(), i = list.findIndex(x => x.id === p.id);
+      S.prods.delete(p.id); save('products/' + p.id, () => DEL);
+      S.sel = (list[i + 1] || list[i - 1] || {}).id || null; keepSel(); render();
+      toast(t('deletedProduct'), () => { S.prods.set(keep.id, keep); save('products/' + keep.id, () => pdoc(keep)); S.sel = keep.id; keepSel(); render(); });
+      break;
+    }
+    case 'addline': {
+      const p = cur(); if (!p || !el.value) break;
+      const kind = el.dataset.kind; p.lines = p.lines || [];
+      p.lines.push({i: el.value, q: kind === 'pack' ? 1 : 0});
+      save('products/' + p.id, () => pdoc(p));
+      const n = p.lines.length - 1; render('ln-' + n + '-q');
+      const f = document.getElementById('ln-' + n + '-q'); if (f) f.select();
+      break;
+    }
+    case 'ldel': {
+      const p = cur(), n = +el.dataset.n; if (!p) break;
+      const [ln] = (p.lines || []).splice(n, 1); if (!ln) break;
+      save('products/' + p.id, () => pdoc(p)); render();
+      toast(t('deletedLine'), () => { const q = S.prods.get(p.id); if (!q) return; q.lines.splice(Math.min(n, q.lines.length), 0, ln); save('products/' + q.id, () => pdoc(q)); render(); });
+      break;
+    }
+    case 'keep': merge(el.dataset.id); break;
+    case 'idel': {
+      const id = el.dataset.id, it = S.ings.get(id); if (!it || (usage().get(id) || new Set()).size) break;
+      const keep = clone(it); S.ings.delete(id); save('ingredients/' + id, () => DEL); render();
+      toast(t('deletedIng'), () => { S.ings.set(id, keep); save('ingredients/' + id, () => idoc(keep)); render(); });
+      break;
+    }
+    case 'restore': restore(el); break;
+  }
+}
+
+// ---------- navigation & language ----------
+function navPaint() { for (const a of document.querySelectorAll('#nav a')) { if (a.dataset.v === S.view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); } }
+function setView(v) { const nv = VIEWS.includes(v) ? v : 'products'; const moved = nv !== S.view; S.view = nv; navPaint(); render(); if (moved) window.scrollTo({top: 0}); }
+function go(v) { if (location.hash !== '#' + v) location.hash = v; else setView(v); }
+addEventListener('hashchange', () => setView(location.hash.slice(1)));
+function staticText() {
+  document.documentElement.lang = S.lang;
+  $('#brand').textContent = t('brand');
+  for (const a of document.querySelectorAll('#nav a')) a.innerHTML = `<span class="lg">${esc(t('nav_' + a.dataset.v))}</span><span class="sm">${esc(t('navs_' + a.dataset.v))}</span>`;
+  $('#nav').setAttribute('aria-label', S.lang === 'ru' ? 'Разделы' : 'Sections');
+  $('#l-ru').setAttribute('aria-pressed', String(S.lang === 'ru'));
+  $('#l-en').setAttribute('aria-pressed', String(S.lang === 'en'));
+  busy(0); showNote();
+}
+function setLang(l) { S.lang = l; LS.set('lang', l); staticText(); render(); }
+$('#l-ru').addEventListener('click', () => setLang('ru'));
+$('#l-en').addEventListener('click', () => setLang('en'));
+
+function start(d) {
+  d = d && typeof d === 'object' ? d : {};
+  const nl = (navigator.language || '').toLowerCase();
+  S.lang = LS.get('lang', null) || (/^(ru|uk|be|kk)/.test(nl) ? 'ru' : 'en');
+  S.sel = d.sel || LS.get('sel', null);
+  S.plan = Array.isArray(d.plan) ? d.plan : (Array.isArray(LS.get('plan', null)) ? LS.get('plan', []) : []);
+  S.q = typeof d.q === 'string' ? d.q : ''; S.iq = typeof d.iq === 'string' ? d.iq : ''; S.kind = d.kind || 'all';
+  const h = location.hash.slice(1);
+  S.view = VIEWS.includes(h) ? h : VIEWS.includes(d.view) ? d.view : 'products';
+  staticText(); navPaint(); render(); connect();
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({view: S.view, sel: S.sel, plan: S.plan, q: S.q, iq: S.iq, kind: S.kind}));
+let started = false;
+const boot = d => { if (started) return; started = true; start(d); };
+if (hot && hot.ready) { hot.ready(boot); setTimeout(() => boot(hot.data || {}), 2500); } else boot(hot && hot.data || {});
+}
+</script>
+</body>
+</html>
